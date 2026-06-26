@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Share Live Location</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+            padding: 40px;
+            background: #f5f7fa;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        button {
+            padding: 12px 25px;
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: darkred;
+        }
+
+        #status {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #444;
+        }
+    </style>
+    <script src="translation.js"></script>
+</head>ī
+
+<body>
+
+<h2>🚑 Emergency Blood Request</h2>
+<p>Please share your live location</p>
+
+<button onclick="startTracking()">
+    Share My Location
+</button>
+
+<button id="ambulanceBtn" onclick="requestAmbulance()" style="margin-top:15px;background:orange;color:white;">
+    🚑 I Need Ambulance
+</button>
+
+<p id="status">Waiting for action...</p>
+
+<script>
+
+// ✅ NEW: get donorId from URL (SAFE ADDITION)
+function getDonorId() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("donor");
+}
+
+let watchId = null;
+
+function startTracking() {
+
+    const donorId = getDonorId(); // ✅ IMPORTANT (no break)
+
+    if (!navigator.geolocation) {
+        alert("Geolocation not supported");
+        return;
+    }
+
+    document.getElementById("status").innerText = "📡 Tracking started...";
+
+    // Start continuous tracking
+    watchId = navigator.geolocation.watchPosition(
+        async (pos) => {
+
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+
+            document.getElementById("status").innerText =
+                `📍 Sending location: ${lat}, ${lng}`;
+
+            try {
+                await fetch("/update-location", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    // ✅ ONLY CHANGE: added donorId
+                    body: JSON.stringify({ 
+                        lat, 
+                        lng, 
+                        donorId 
+                    })
+                });
+
+                console.log("✅ Location sent:", lat, lng);
+
+            } catch (err) {
+                console.error("❌ Error sending location:", err);
+            }
+
+        },
+        (err) => {
+            alert("❌ Location permission denied or error: " + err.message);
+        },
+        {
+            enableHighAccuracy: true,
+            maximumAge: 0,
+            timeout: 5000
+        }
+    );
+}
+
+async function requestAmbulance() {
+    const btn = document.getElementById("ambulanceBtn");
+    btn.disabled = true;
+
+    const donorId = new URLSearchParams(window.location.search).get("donor");
+
+    try {
+        await fetch(window.location.origin + "/request-ambulance", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ donorId })
+        });
+
+        alert("🚑 Ambulance requested");
+
+    } catch (err) {
+        console.error(err);
+        alert("❌ Failed");
+        btn.disabled = false;
+    }
+}
+
+</script>
+
+</body>
+</html>

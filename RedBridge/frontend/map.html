@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Donor Location Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: Arial, sans-serif;
+        }
+
+        #topbar {
+            background: #f5f5f5;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        #topbar span {
+            font-weight: bold;
+        }
+
+        #topbar a {
+            text-decoration: none;
+            color: red;
+            font-weight: bold;
+        }
+
+        #mapContainer {
+            width: 100%;
+            height: calc(100% - 50px);
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        #controls button {
+            padding: 8px 12px;
+            border: none;
+            background: red;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #distanceBox {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+    </style>
+    <script src="translation.js"></script>
+</head>
+
+<body>
+
+<div id="topbar">
+    <span>📍 Donor Location Viewer</span>
+    <a href="dashboard.html">⬅ Back to Dashboard</a>
+</div>
+
+<div id="mapContainer">
+    <iframe id="mapFrame"></iframe>
+</div>
+
+<div id="controls">
+    <button onclick="openDirections()">🧭 Directions</button>
+</div>
+
+<div id="distanceBox">
+    Distance: Calculating...
+</div>
+
+<script>
+
+const BASE_URL = "";
+
+// 🔥 GET PARAMS
+const urlParams = new URLSearchParams(window.location.search);
+const donorId = urlParams.get("donor"); // ✅ NEW
+let locQuery = urlParams.get('location');
+
+let donorLat = null;
+let donorLng = null;
+
+let ambulanceLat = null;
+let ambulanceLng = null;
+
+let userLat = null;
+let userLng = null;
+
+let pickedUp = false;
+
+if (navigator.geolocation) {
+    navigator.geolocation.watchPosition((pos) => {
+        userLat = pos.coords.latitude;
+        userLng = pos.coords.longitude;
+        updateMap();
+    }, (err) => {
+        console.warn("Location error:", err);
+    });
+}
+
+// =======================
+// 🔥 LOAD LOCATION (UPDATED)
+// =======================
+async function loadLocation() {
+
+    if (donorId) {
+        // ✅ NEW: fetch live donor and latest shared location
+        try {
+            const [donorRes, liveRes] = await Promise.all([
+                fetch(`${BASE_URL}/get-donor/${donorId}`),
+                fetch(`${BASE_URL}/live-location`)
+            ]);
+
+            const donor = await donorRes.json();
+            const liveLocation = await liveRes.json();
+
+            pickedUp = donor.pickedUp || false;
+
+            if (liveLocation && liveLocation.lat != null && liveLocation.lng != null) {
+                donorLat = parseFloat(liveLocation.lat);
+                donorLng = parseFloat(liveLocation.lng);
+            } else if (donor.locationUrl) {
+                const parts = donor.locationUrl.split(",");
+                donorLat = parseFloat(parts[0]);
+                donorLng = parseFloat(parts[1]);
+            }
+
+            if (donor.ambulanceLat && donor.ambulanceLng) {
+                ambulanceLat = donor.ambulanceLat;
+                ambulanceLng = donor.ambulanceLng;
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    } 
+    else {
+        // OLD LOGIC (UNCHANGED)
+        if (!locQuery || locQuery === "null") {
+            locQuery = "Bangalore, India";
+        }
+
+        if (locQuery.includes(",")) {
+            const parts = locQuery.split(",");
+            donorLat = parseFloat(parts[0]);
+            donorLng = parseFloat(parts[1]);
+        }
+    }
+
+    updateMap();
+}
+
+// =======================
+// 📍 UPDATE MAP
+// =======================
+function updateMap() {
+
+    let mapUrl = "";
+
+    if (donorLat && donorLng) {
+        if (userLat && userLng) {
+            if (ambulanceLat && ambulanceLng && urlParams.get('role') !== 'ambulance') {
+                // Route: User -> Ambulance -> Donor
+                mapUrl = `https://www.google.com/maps?saddr=${userLat},${userLng}&daddr=${ambulanceLat},${ambulanceLng}+to:${donorLat},${donorLng}&output=embed`;
+            } else if (ambulanceLat && ambulanceLng && urlParams.get('role') === 'ambulance') {
+                // Ambulance view: route based on pickup status
+                if (pickedUp) {
+                    // Picked up: Ambulance -> Recipient (user location)
+                    mapUrl = `https://www.google.com/maps?saddr=${ambulanceLat},${ambulanceLng}&daddr=${userLat},${userLng}&output=embed`;
+                } else {
+                    // Not picked up: Ambulance -> Donor
+                    mapUrl = `https://www.google.com/maps?saddr=${ambulanceLat},${ambulanceLng}&daddr=${donorLat},${donorLng}&output=embed`;
+                }
+            } else {
+                mapUrl = `https://www.google.com/maps?saddr=${userLat},${userLng}&daddr=${donorLat},${donorLng}&output=embed`;
+            }
+        } else {
+            if (ambulanceLat && ambulanceLng) {
+                mapUrl = `https://www.google.com/maps?saddr=${ambulanceLat},${ambulanceLng}&daddr=${donorLat},${donorLng}&output=embed`;
+            } else {
+                mapUrl = `https://www.google.com/maps?q=${donorLat},${donorLng}&z=15&output=embed`;
+            }
+        }
+    } else {
+        if (locQuery && locQuery !== "null") {
+            mapUrl = `https://www.google.com/maps?q=${encodeURIComponent(locQuery)}&output=embed`;
+        }
+    }
+
+    if (mapUrl) {
+        const mapFrame = document.getElementById("mapFrame");
+        if (mapFrame.getAttribute("src") !== mapUrl) {
+            mapFrame.setAttribute("src", mapUrl);
+        }
+    }
+
+    updateDistance();
+}
+
+// =======================
+// 📏 DISTANCE FUNCTION
+// =======================
+function getDistance(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) *
+        Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) ** 2;
+
+    return (R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)))).toFixed(2);
+}
+
+// =======================
+// 📍 UPDATE DISTANCE
+// =======================
+function updateDistance() {
+    if (urlParams.get('role') === 'ambulance' && ambulanceLat && ambulanceLng) {
+        // For ambulance: show distance to destination based on pickup status
+        if (pickedUp && userLat && userLng) {
+            // Distance to recipient (user location)
+            const distance = getDistance(ambulanceLat, ambulanceLng, userLat, userLng);
+            document.getElementById("distanceBox").innerText = "Distance to Hospital: " + distance + " km";
+        } else if (!pickedUp && donorLat && donorLng) {
+            // Distance to donor
+            const distance = getDistance(ambulanceLat, ambulanceLng, donorLat, donorLng);
+            document.getElementById("distanceBox").innerText = "Distance to Donor: " + distance + " km";
+        } else {
+            document.getElementById("distanceBox").innerText = "Distance: Calculating...";
+        }
+    } else if (userLat && userLng && donorLat && donorLng) {
+        const distance = getDistance(userLat, userLng, donorLat, donorLng);
+        document.getElementById("distanceBox").innerText = "Distance: " + distance + " km";
+    } else if (!navigator.geolocation) {
+        document.getElementById("distanceBox").innerText = "Distance: Location denied";
+    }
+}
+
+// =======================
+// 🧭 OPEN DIRECTIONS (UNCHANGED)
+// =======================
+function openDirections() {
+    if (userLat && userLng) {
+        let directionUrl = "";
+
+        if (donorLat && donorLng) {
+            if (ambulanceLat && ambulanceLng && urlParams.get('role') !== 'ambulance') {
+                directionUrl = `https://www.google.com/maps/dir/${userLat},${userLng}/${ambulanceLat},${ambulanceLng}/${donorLat},${donorLng}`;
+            } else if (ambulanceLat && ambulanceLng && urlParams.get('role') === 'ambulance') {
+                // Ambulance view: directions based on pickup status
+                if (pickedUp) {
+                    // Picked up: Ambulance -> Recipient (user location)
+                    directionUrl = `https://www.google.com/maps/dir/${ambulanceLat},${ambulanceLng}/${userLat},${userLng}`;
+                } else {
+                    // Not picked up: Ambulance -> Donor
+                    directionUrl = `https://www.google.com/maps/dir/${ambulanceLat},${ambulanceLng}/${donorLat},${donorLng}`;
+                }
+            } else {
+                directionUrl = `https://www.google.com/maps/dir/${userLat},${userLng}/${donorLat},${donorLng}`;
+            }
+        } else if (locQuery && locQuery !== "null") {
+            directionUrl = `https://www.google.com/maps/dir/${userLat},${userLng}/${encodeURIComponent(locQuery)}`;
+        }
+
+        if (directionUrl) {
+            window.open(directionUrl, "_blank");
+        }
+    } else {
+        alert("Please enable location and wait for your location to be found.");
+    }
+}
+
+// =======================
+// 🔄 LIVE REFRESH (NEW)
+// =======================
+if (donorId) {
+    setInterval(loadLocation, 3000); // live tracking
+}
+
+// Hide topbar and fit container if in iframe
+if (window.self !== window.top) {
+    const topbar = document.getElementById("topbar");
+    if (topbar) topbar.style.display = "none";
+    const mapContainer = document.getElementById("mapContainer");
+    if (mapContainer) mapContainer.style.height = "100%";
+}
+
+// INITIAL LOAD
+loadLocation();
+</script>
+
+</body>
+</html>

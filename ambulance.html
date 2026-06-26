@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambulance Dashboard</title>
+    <style>
+        body { text-align: center; font-family: Arial, sans-serif; padding: 20px; background: #f5f7fa; margin: 0; }
+        h2 { color: #d32f2f; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        button { padding: 12px 25px; background: #d32f2f; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; margin: 10px 0; font-weight: bold; width: 100%; max-width: 300px; }
+        button:hover { background: #b71c1c; }
+        #status { font-weight: bold; color: #555; margin-top: 10px; }
+        #mapFrame { width: 100%; height: 400px; border: 2px solid #ddd; border-radius: 8px; margin-top: 15px; display: none; }
+        p.info { font-size: 14px; color: #666; margin-bottom: 20px; }
+    </style>
+    <script src="translation.js"></script>
+</head>
+<body>
+
+    <h2>🚑 Ambulance Tracking</h2>
+    
+    <div class="card">
+        <p class="info">A donor needs an ambulance immediately. Please share your live location so the requester can track your arrival.</p>
+        
+        <button id="trackBtn" onclick="startTracking()">📡 Start Sharing Location</button>
+        <p id="status">Waiting for location access...</p>
+
+        <button id="mapBtn" onclick="showMap()">🗺️ Option to See Map</button>
+        <button onclick="sendPoliceAlert()" style="background: #ff9800; margin-top: 10px;">🚨 Emergency Traffic Clearance</button>
+        <button onclick="pickupDonor()" style="background: #4caf50; margin-top: 10px;">✅ Picked Up Donor</button>
+        <button onclick="undoPickup()" style="background: #757575; margin-top: 10px;">❌ Not Received Donor</button>
+        <iframe id="mapFrame"></iframe>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const donorId = urlParams.get("donor");
+        let watchId = null;
+
+        function startTracking() {
+            if (!donorId) {
+                alert("Invalid Link. Donor ID missing.");
+                return;
+            }
+
+            if (!navigator.geolocation) {
+                alert("Geolocation is not supported by your browser");
+                return;
+            }
+
+            document.getElementById("status").innerText = "📡 Tracking enabled! Sending location...";
+            document.getElementById("trackBtn").innerText = "✅ Location is Sharing Live";
+            document.getElementById("trackBtn").style.background = "green";
+
+            watchId = navigator.geolocation.watchPosition(
+                async (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    
+                    document.getElementById("status").innerText = `📍 Sent location: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+                    try {
+                        await fetch("/update-ambulance-location", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ donorId, lat, lng })
+                        });
+                    } catch (err) {
+                        console.error("Failed to send location:", err);
+                    }
+                },
+                (err) => {
+                    alert("Location access denied or error: " + err.message);
+                    document.getElementById("status").innerText = "❌ Location access failed.";
+                },
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+            );
+        }
+
+        function showMap() {
+            if (!donorId) {
+                alert("Invalid Link. Donor ID missing.");
+                return;
+            }
+            const mapFrame = document.getElementById("mapFrame");
+            mapFrame.src = `map.html?donor=${donorId}&role=ambulance`;
+            mapFrame.style.display = "block";
+            document.getElementById("mapBtn").style.display = "none";
+        }
+
+        async function sendPoliceAlert() {
+            const donorId = new URLSearchParams(window.location.search).get("donor");
+
+            await fetch("/send-police-alert", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ donorId })
+            });
+
+            alert("🚨 Police notified successfully");
+        }
+
+        async function pickupDonor() {
+            const donorId = new URLSearchParams(window.location.search).get("donor");
+
+            await fetch(window.location.origin + "/pickup-donor", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ donorId })
+            });
+
+            alert("Donor picked up");
+        }
+
+        async function undoPickup() {
+            const donorId = new URLSearchParams(window.location.search).get("donor");
+
+            await fetch(window.location.origin + "/undo-pickup", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ donorId })
+            });
+
+            alert("Reverted to donor pickup mode");
+        }
+    </script>
+</body>
+</html>

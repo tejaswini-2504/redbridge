@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - RedBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="translation.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif !important;
+            margin: 0;
+            padding: 0;
+            background-color: #F8FAFC;
+        }
+
+        .dashboard-modern {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar - white background, light right border */
+        .sidebar-modern {
+            width: 260px;
+            background: #FFFFFF;
+            border-right: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        /* Main content container */
+        .main-new {
+            flex: 1;
+            background-color: #F8FAFC;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Sidebar links styling */
+        .sidebar-menu {
+            list-style: none;
+            padding: 1.5rem 0.75rem;
+            margin: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item a:hover {
+            color: #DC2626;
+            background: #FEF2F2;
+        }
+
+        .sidebar-item.active a {
+            color: #FFFFFF;
+            background: #DC2626;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+
+        .sidebar-item.active a i {
+            color: #FFFFFF;
+        }
+
+        .sidebar-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            color: #64748B;
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-item a:hover i {
+            color: #DC2626;
+        }
+
+        /* User bar header */
+        .user-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-modern {
+                flex-direction: column !important;
+            }
+            .sidebar-modern {
+                width: 100% !important;
+                height: auto !important;
+                border-right: none !important;
+                border-bottom: 1px solid #E2E8F0 !important;
+            }
+            .sidebar-menu {
+                flex-direction: row !important;
+                overflow-x: auto !important;
+                padding: 0.75rem !important;
+                white-space: nowrap !important;
+            }
+            .sidebar-item a {
+                padding: 0.6rem 0.8rem !important;
+            }
+            .main-new {
+                padding: 1rem !important;
+            }
+            .user-header-bar {
+                padding: 1rem !important;
+            }
+            #messagesLayout {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-modern">
+        <!-- Sidebar -->
+        <aside class="sidebar-modern">
+            <!-- Logo -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 0.75rem;">
+                <img src="logo.png" alt="RedBridge Logo" style="width: 44px; height: 44px; border-radius: 50%;">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 1.15rem; color: #0F172A; line-height: 1.1;">RedBridge</span>
+                    <span style="font-weight: 600; font-size: 0.65rem; color: #DC2626; letter-spacing: 0.3px;">Donate Blood. Save Lives</span>
+                </div>
+            </div>
+
+            <!-- Menu Items -->
+            <ul class="sidebar-menu">
+                <li class="sidebar-item"><a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li class="sidebar-item"><a href="donor.html"><i class="fa-solid fa-magnifying-glass"></i> <span>Find Donors</span></a></li>
+                <li class="sidebar-item"><a href="emergency.html"><i class="fa-solid fa-file-invoice"></i> <span>Requests</span></a></li>
+                <li class="sidebar-item"><a href="dashboard.html"><i class="fa-solid fa-hand-holding-heart"></i> <span>Donations</span></a></li>
+                <li class="sidebar-item"><a href="emergency.html"><i class="fa-solid fa-circle-exclamation"></i> <span>Emergency</span></a></li>
+                <li class="sidebar-item active"><a href="messages.html"><i class="fa-solid fa-message"></i> <span>Messages</span></a></li>
+                <li class="sidebar-item"><a href="profile.html"><i class="fa-solid fa-user"></i> <span>Profile</span></a></li>
+                <li class="sidebar-item"><a href="settings.html"><i class="fa-solid fa-gear"></i> <span>Settings</span></a></li>
+            </ul>
+
+            <!-- Logout -->
+            <div style="padding: 1rem 1.5rem; border-top: 1px solid #F1F5F9;">
+                <button onclick="logout()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.75rem; border-radius: 10px; color: #475569; font-family: 'Outfit'; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-new">
+            <!-- Header Bar -->
+            <header class="user-header-bar">
+                <div>
+                    <h1 style="margin: 0; font-size: 1.6rem; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-envelope" style="color: #DC2626;"></i> Messages</h1>
+                    <p style="margin: 0.25rem 0 0 0; color: #64748B; font-size: 0.9rem; font-weight: 500;">Stay updated with emergency alerts, donation updates, and notifications</p>
+                </div>
+                
+                <!-- User Profile Display -->
+                <div style="display: flex; align-items: center; gap: 1rem;" id="headerUserProfile">
+                    <div style="position: relative; cursor: pointer; display: flex; align-items: center; margin-right: 0.25rem;">
+                        <i class="fa-regular fa-bell" style="font-size: 1.35rem; color: #475569;"></i>
+                        <span style="position: absolute; top: -6px; right: -6px; background: #DC2626; color: white; border-radius: 50%; width: 17px; height: 17px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; font-weight: 800;">3</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; border-left: 1px solid #E2E8F0; padding-left: 1rem;">
+                        <div style="text-align: left;">
+                            <div style="font-weight: 700; font-size: 0.9rem; color: #0F172A; line-height: 1.2;" id="headerUserName">John Doe</div>
+                            <div style="font-size: 0.75rem; color: #64748B;" id="headerUserLoc">Bangalore, Karnataka</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div style="display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 2rem; align-items: start;" id="messagesLayout">
+                <!-- Left: Messages List -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    
+                    <!-- Filter Tabs -->
+                    <div style="display: flex; gap: 1rem; border-bottom: 2px solid #E2E8F0; padding-bottom: 0.75rem; overflow-x: auto; white-space: nowrap;">
+                        <button onclick="filterMessages('all')" style="background: none; border: none; border-bottom: 2px solid #DC2626; padding: 0.5rem 1rem; color: #DC2626; font-family: 'Outfit'; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-bottom: -14px;">All Messages</button>
+                        <button onclick="filterMessages('emergency')" style="background: none; border: none; border-bottom: 2px solid transparent; padding: 0.5rem 1rem; color: #64748B; font-family: 'Outfit'; font-weight: 600; font-size: 0.95rem; cursor: pointer; margin-bottom: -14px;">🚨 Emergency Alerts</button>
+                        <button onclick="filterMessages('donation')" style="background: none; border: none; border-bottom: 2px solid transparent; padding: 0.5rem 1rem; color: #64748B; font-family: 'Outfit'; font-weight: 600; font-size: 0.95rem; cursor: pointer; margin-bottom: -14px;">❤️ Donation Updates</button>
+                        <button onclick="filterMessages('system')" style="background: none; border: none; border-bottom: 2px solid transparent; padding: 0.5rem 1rem; color: #64748B; font-family: 'Outfit'; font-weight: 600; font-size: 0.95rem; cursor: pointer; margin-bottom: -14px;">⚙️ System Messages</button>
+                    </div>
+
+                    <!-- Messages Container -->
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <!-- Message 1 (Emergency) -->
+                        <div style="padding: 1.25rem 1.5rem; background: #FFF5F5; border-radius: 16px; border: 1.5px solid #FEE2E2; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                            <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem;">
+                                <div>
+                                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; font-weight: 800; color: #991B1B; display: flex; align-items: center; gap: 0.5rem;">
+                                        🚨 Emergency Blood Request
+                                        <span style="background: #DC2626; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.65rem; font-weight: 800;">NEW</span>
+                                    </h3>
+                                    <p style="margin: 0; color: #7F1D1D; font-size: 0.92rem; line-height: 1.45; font-weight: 500;">City Hospital needs A+ blood (2 units) urgently. Your donation could save a life!</p>
+                                    <p style="margin: 0.6rem 0 0 0; color: #B91C1C; font-size: 0.8rem; font-weight: 600;"><i class="fa-solid fa-map-pin"></i> 2.5 km away • <i class="fa-regular fa-clock"></i> Just now</p>
+                                </div>
+                                <button onclick="respondToRequest()" style="background: #DC2626; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; font-family: 'Outfit'; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; white-space: nowrap;">Respond</button>
+                            </div>
+                        </div>
+
+                        <!-- Message 2 (Success) -->
+                        <div style="padding: 1.25rem 1.5rem; background: #F0FDF4; border-radius: 16px; border: 1.5px solid #DCFCE7; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                            <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem;">
+                                <div>
+                                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; font-weight: 800; color: #14532D; display: flex; align-items: center; gap: 0.5rem;">
+                                        ❤️ Donation Successful
+                                        <span style="background: #15803D; color: white; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.65rem; font-weight: 800;">COMPLETED</span>
+                                    </h3>
+                                    <p style="margin: 0; color: #166534; font-size: 0.92rem; line-height: 1.45; font-weight: 500;">Your recent donation has been received and logged. Thank you for saving lives!</p>
+                                    <p style="margin: 0.6rem 0 0 0; color: #15803D; font-size: 0.8rem; font-weight: 600;"><i class="fa-regular fa-clock"></i> 2 hours ago</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Message 3 (System) -->
+                        <div style="padding: 1.25rem 1.5rem; background: white; border-radius: 16px; border: 1.5px solid #E2E8F0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                            <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem;">
+                                <div>
+                                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.1rem; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 0.5rem;">
+                                        ✅ Profile Verification Complete
+                                    </h3>
+                                    <p style="margin: 0; color: #475569; font-size: 0.92rem; line-height: 1.45;">Your RedBridge profile has been verified. You can now donate and respond to requests.</p>
+                                    <p style="margin: 0.6rem 0 0 0; color: #64748B; font-size: 0.8rem; font-weight: 600;"><i class="fa-regular fa-clock"></i> 1 day ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right: Preferences -->
+                <div style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 1.75rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01); display: flex; flex-direction: column; gap: 1.25rem;">
+                    <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">🔔 Notification preferences</h3>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                            <div>
+                                <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Emergency Alerts</strong>
+                                <span style="font-size: 0.8rem; color: #64748B;">SMS & Email notifications for urgent blood requests</span>
+                            </div>
+                            <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #DC2626; cursor: pointer;">
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                            <div>
+                                <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Donation Updates</strong>
+                                <span style="font-size: 0.8rem; color: #64748B;">Contribution histories and receipt alerts</span>
+                            </div>
+                            <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #DC2626; cursor: pointer;">
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="font-size: 0.92rem; color: #0F172A; display: block;">System Messages</strong>
+                                <span style="font-size: 0.8rem; color: #64748B;">Important backend notifications and updates</span>
+                            </div>
+                            <input type="checkbox" style="width: 20px; height: 20px; accent-color: #DC2626; cursor: pointer;">
+                        </div>
+                    </div>
+
+                    <button onclick="savePreferences()" style="background: #DC2626; color: white; border: none; padding: 0.75rem; border-radius: 10px; font-family: 'Outfit'; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15); width: 100%; margin-top: 0.5rem;">Save Preferences</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        function checkLogin() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                alert('Please login first');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('currentRole');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Dynamic user profile check on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            checkLogin();
+            
+            const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            const userNameEl = document.getElementById("headerUserName");
+            const userLocEl = document.getElementById("headerUserLoc");
+            
+            if (currentUser) {
+                const userEmail = currentUser.email;
+                const namePart = userEmail.split('@')[0];
+                const displayName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+                
+                if (userNameEl) userNameEl.textContent = displayName;
+                if (userLocEl && currentUser.phone) {
+                    userLocEl.textContent = `Bangalore (Mobile: ${currentUser.phone})`;
+                }
+            }
+        });
+
+        function filterMessages(type) {
+            alert(`Filtering messages by: ${type}`);
+        }
+
+        function respondToRequest() {
+            alert("You have accepted the emergency request. Donor will be contacted.");
+        }
+
+        function savePreferences() {
+            alert("Notification preferences saved successfully!");
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - RedBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="translation.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Outfit', sans-serif !important; 
+            margin: 0; 
+            padding: 0; 
+            background: #F8FAFC; 
+        }
+        .dashboard-modern { 
+            display: flex; 
+            height: 100vh; 
+            background: #F8FAFC; 
+            overflow: hidden; 
+        }
+        
+        .dashboard-modern .sidebar-new { 
+            width: 260px; 
+            background: #FFFFFF; 
+            border-right: 1px solid #E2E8F0;
+            display: flex; 
+            flex-direction: column; 
+            overflow-y: auto; 
+            flex-shrink: 0;
+        }
+        
+        .dashboard-modern .main-new { 
+            flex: 1; 
+            background-color: #F8FAFC; 
+            padding: 2rem; 
+            overflow-y: auto; 
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            position: relative;
+        }
+
+        /* Ambient Glow Accents on Dashboard */
+        .dash-glow-1 {
+            position: absolute;
+            top: -10%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(220, 38, 38, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+        }
+
+        /* Menu Items */
+        .sidebar-menu {
+            list-style: none;
+            padding: 1.5rem 0.75rem;
+            margin: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item a:hover {
+            color: #DC2626;
+            background: #FEF2F2;
+        }
+
+        .sidebar-item.active a {
+            color: #FFFFFF;
+            background: #DC2626;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+
+        .sidebar-item.active a i {
+            color: #FFFFFF;
+        }
+
+        .sidebar-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            color: #64748B;
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-item a:hover i {
+            color: #DC2626;
+        }
+
+        /* Premium Dashboard Card */
+        .dash-card {
+            background: white; 
+            padding: 1.75rem; 
+            border-radius: 20px; 
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.01), 0 2px 4px -2px rgba(15, 23, 42, 0.01);
+            border: 1px solid #E2E8F0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .dash-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.06);
+            border-color: rgba(220, 38, 38, 0.15);
+        }
+
+        /* Stat Card styles */
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #E2E8F0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.08);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-modern {
+                flex-direction: column !important;
+            }
+            .sidebar-new {
+                width: 100% !important;
+                height: auto !important;
+                border-right: none !important;
+                border-bottom: 1px solid #E2E8F0 !important;
+            }
+            .sidebar-menu {
+                flex-direction: row !important;
+                overflow-x: auto !important;
+                padding: 0.75rem !important;
+                white-space: nowrap !important;
+            }
+            .sidebar-item a {
+                padding: 0.6rem 0.8rem !important;
+            }
+            .main-new {
+                padding: 1.25rem !important;
+            }
+            .two-col-layout {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* Register as Donor Modal CSS */
+        .donor-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .donor-modal-content {
+            background: #FFFFFF;
+            width: 90%;
+            max-width: 500px;
+            padding: 2.25rem 2rem;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 10px 10px -5px rgba(15, 23, 42, 0.04);
+            border: 1px solid #E2E8F0;
+            animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .donor-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .donor-modal-header h3 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .donor-modal-close {
+            background: none;
+            border: none;
+            font-size: 1.75rem;
+            color: #94A3B8;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .donor-modal-close:hover {
+            color: #0F172A;
+        }
+
+        .donor-form-group {
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .donor-form-group label {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .donor-form-group select {
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            color: #0F172A;
+            background: white;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .donor-form-group select:focus {
+            border-color: #DC2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+        }
+
+        .donor-form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 1rem;
+            color: #94A3B8;
+            font-size: 1rem;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            color: #0F172A;
+            background: white;
+            outline: none;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #DC2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+        }
+
+        .input-wrapper input:focus + i {
+            color: #DC2626;
+        }
+
+        .gps-btn {
+            background: #FEF2F2;
+            color: #DC2626;
+            border: 1.5px solid #FCA5A5;
+            padding: 0.75rem;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s;
+            height: 42px;
+            width: 42px;
+        }
+
+        .gps-btn:hover {
+            background: #DC2626;
+            color: white;
+            border-color: #DC2626;
+        }
+
+        .donor-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn-cancel {
+            background: white;
+            border: 1.5px solid #E2E8F0;
+            color: #475569;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Outfit';
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: #F8FAFC;
+            border-color: #CBD5E1;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Outfit';
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.15);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(220, 38, 38, 0.25);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-modern">
+        <!-- Sidebar -->
+        <aside class="sidebar-new">
+            <!-- Logo -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 0.75rem;">
+                <img src="logo.png" alt="RedBridge Logo" style="width: 44px; height: 44px; border-radius: 50%;">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 1.15rem; color: #0F172A; line-height: 1.1;">RedBridge</span>
+                    <span style="font-weight: 600; font-size: 0.65rem; color: #DC2626; letter-spacing: 0.3px;">Donate Blood. Save Lives</span>
+                </div>
+            </div>
+
+            <!-- Menu Items -->
+            <ul class="sidebar-menu">
+                <li class="sidebar-item active"><a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li class="sidebar-item"><a href="donor.html"><i class="fa-solid fa-magnifying-glass"></i> <span>Find Donors</span></a></li>
+                <li class="sidebar-item"><a href="emergency.html"><i class="fa-solid fa-file-invoice"></i> <span>Requests</span></a></li>
+                <li class="sidebar-item"><a href="dashboard.html"><i class="fa-solid fa-hand-holding-heart"></i> <span>Donations</span></a></li>
+                <li class="sidebar-item"><a href="emergency.html"><i class="fa-solid fa-circle-exclamation"></i> <span>Emergency</span></a></li>
+                <li class="sidebar-item"><a href="messages.html"><i class="fa-solid fa-message"></i> <span>Messages</span></a></li>
+                <li class="sidebar-item"><a href="profile.html"><i class="fa-solid fa-user"></i> <span>Profile</span></a></li>
+                <li class="sidebar-item"><a href="settings.html"><i class="fa-solid fa-gear"></i> <span>Settings</span></a></li>
+                <li class="sidebar-item" id="sidebarRegisterDonor"><a href="#" onclick="openRegisterDonorModal(event)"><i class="fa-solid fa-hand-holding-medical"></i> <span>Register as Donor</span></a></li>
+            </ul>
+
+            <!-- Logout Button -->
+            <div style="padding: 1rem 1.5rem; border-top: 1px solid #F1F5F9;">
+                <button onclick="logout()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.75rem; border-radius: 10px; color: #475569; font-family: 'Outfit'; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-new">
+            <!-- Ambient Backdrop Glow -->
+            <div class="dash-glow-1"></div>
+
+            <!-- Header -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: white; padding: 1.5rem; border-radius: 20px; border: 1px solid #E2E8F0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01); position: relative; z-index: 1;">
+                <div>
+                    <h1 style="margin: 0 0 0.5rem 0; font-size: 1.75rem; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-square-poll-vertical" style="color: #DC2626;"></i> Dashboard</h1>
+                    <p style="margin: 0; color: #64748B; font-size: 0.95rem; font-weight: 500;">Welcome back, <span id="welcomeUserName">John</span>! Here's your overview.</p>
+                </div>
+                <button class="btn" onclick="refreshData()" style="background-color: #DC2626; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.2s;">🔄 Refresh</button>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <div class="stat-card" style="border-left: 4px solid #DC2626;">
+                    <div style="font-size: 0.85rem; color: #6B7280; font-weight: 700; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;"><i class="fa-solid fa-users" style="color: #DC2626;"></i> REGISTERED DONORS</div>
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #DC2626; margin-bottom: 0.5rem;">12,500+</div>
+                    <div style="font-size: 0.9rem; color: #10B981;">↑ 8% from last month</div>
+                </div>
+
+                <div class="stat-card" style="border-left: 4px solid #F59E0B;">
+                    <div style="font-size: 0.85rem; color: #6B7280; font-weight: 700; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;"><i class="fa-solid fa-clipboard-list" style="color: #F59E0B;"></i> BLOOD REQUESTS</div>
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #F59E0B; margin-bottom: 0.5rem;">3,200+</div>
+                    <div style="font-size: 0.9rem; color: #10B981;">↑ 6% from last month</div>
+                </div>
+
+                <div class="stat-card" style="border-left: 4px solid #10B981;">
+                    <div style="font-size: 0.85rem; color: #6B7280; font-weight: 700; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;"><i class="fa-solid fa-heart-pulse" style="color: #10B981;"></i> LIVES SAVED</div>
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #10B981; margin-bottom: 0.5rem;">2,800+</div>
+                    <div style="font-size: 0.9rem; color: #10B981;">↑ 7% from last month</div>
+                </div>
+
+                <div class="stat-card" style="border-left: 4px solid #8B5CF6;">
+                    <div style="font-size: 0.85rem; color: #6B7280; font-weight: 700; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;"><i class="fa-solid fa-clock" style="color: #8B5CF6;"></i> SUPPORT HOURS</div>
+                    <div style="font-size: 2.5rem; font-weight: 800; color: #8B5CF6; margin-bottom: 0.5rem;">24/7</div>
+                    <div style="font-size: 0.9rem; color: #10B981;">Always Active</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="dash-card" style="margin-bottom: 2rem;">
+                <h3 style="margin: 0 0 1.5rem 0; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-bolt" style="color: #DC2626;"></i> Quick Actions</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem;">
+                    <button onclick="window.location.href='donor.html'" class="btn" style="padding: 1rem; background-color: #DC2626; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 700; transition: all 0.2s; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.15);">🔍 Find Donors</button>
+                    <button onclick="window.location.href='emergency.html'" class="btn" style="padding: 1rem; background-color: #DC2626; color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 700; transition: all 0.2s; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.15);">🚨 Emergency</button>
+                    <button onclick="window.location.href='profile.html'" class="btn" style="padding: 1rem; border: 1.5px solid #E2E8F0; background-color: white; border-radius: 12px; cursor: pointer; font-weight: 700; transition: all 0.2s; color: #475569;">👤 Profile</button>
+                    <button onclick="window.location.href='messages.html'" class="btn" style="padding: 1rem; border: 1.5px solid #E2E8F0; background-color: white; border-radius: 12px; cursor: pointer; font-weight: 700; transition: all 0.2s; color: #475569;">💬 Messages</button>
+                    <button onclick="openRegisterDonorModal(event)" class="btn" style="padding: 1rem; border: 1.5px solid #E2E8F0; background-color: white; border-radius: 12px; cursor: pointer; font-weight: 700; transition: all 0.2s; color: #475569; display: flex; align-items: center; justify-content: center; gap: 0.5rem;"><i class="fa-solid fa-hand-holding-medical" style="color: #DC2626;"></i> Register as Donor</button>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="two-col-layout" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                <!-- Left: Recent Requests -->
+                <div class="dash-card">
+                    <h3 style="margin: 0 0 1.5rem 0; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-clipboard-list" style="color: #DC2626;"></i> Recent Blood Requests</h3>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem; background: #FEE2E2; border-radius: 12px; border-left: 4px solid #DC2626;">
+                            <div>
+                                <strong style="color: #DC2626; font-size: 1.1rem;">A+ Blood</strong>
+                                <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: #6B7280;">City Hospital - 2 units needed</p>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: #991B1B;">🕐 Requested 2 hours ago</p>
+                            </div>
+                            <span style="background: #DC2626; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; white-space: nowrap;">🔴 URGENT</span>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem; background: #FEF3C7; border-radius: 12px; border-left: 4px solid #F59E0B;">
+                            <div>
+                                <strong style="color: #F59E0B; font-size: 1.1rem;">O- Blood</strong>
+                                <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: #6B7280;">Red Cross - 1 unit needed</p>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: #92400e;">🕐 Requested 5 hours ago</p>
+                            </div>
+                            <span style="background: #F59E0B; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; white-space: nowrap;">🟠 HIGH</span>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem; background: #DCFCE7; border-radius: 12px; border-left: 4px solid #10B981;">
+                            <div>
+                                <strong style="color: #10B981; font-size: 1.1rem;">B+ Blood</strong>
+                                <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: #6B7280;">Apollo Hospital - 3 units needed</p>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: #166534;">🕐 Requested 8 hours ago</p>
+                            </div>
+                            <span style="background: #10B981; color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; white-space: nowrap;">🟢 NORMAL</span>
+                        </div>
+                    </div>
+                    <button onclick="window.location.href='emergency.html'" class="btn" style="width: 100%; margin-top: 1rem; background-color: white; border: 1.5px solid #E2E8F0; padding: 0.75rem; border-radius: 12px; cursor: pointer; font-weight: 600; color: #475569; transition: all 0.2s;">View All Requests →</button>
+                </div>
+
+                <!-- Right: Emergency Form & Drives -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- Emergency Quick Request -->
+                    <div style="background: linear-gradient(135deg, #FEE2E2 0%, #FED7D7 100%); padding: 1.5rem; border-radius: 20px; border: 2px solid #DC2626; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.08); position: relative; z-index: 1;">
+                        <h3 style="margin: 0 0 1.5rem 0; color: #DC2626; font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-circle-exclamation" style="color: #DC2626;"></i> Quick Emergency</h3>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="font-weight: 700; margin-bottom: 0.5rem; display: block; color: #DC2626; font-size: 0.88rem;">Blood Group *</label>
+                            <select id="emergencyBlood" style="width: 100%; padding: 0.75rem; border: 1.5px solid #DC2626; border-radius: 10px; font-size: 0.95rem; font-family: 'Outfit'; background: white; outline: none;">
+                                <option>Select Blood Group</option>
+                                <option>A+</option>
+                                <option>A-</option>
+                                <option>B+</option>
+                                <option>B-</option>
+                                <option>O+</option>
+                                <option>O-</option>
+                                <option>AB+</option>
+                                <option>AB-</option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="font-weight: 700; margin-bottom: 0.5rem; display: block; color: #DC2626; font-size: 0.88rem;">Units Needed *</label>
+                            <input type="number" id="emergencyUnits" placeholder="Enter units" min="1" value="1" style="width: 100%; padding: 0.75rem; border: 1.5px solid #DC2626; border-radius: 10px; font-size: 0.95rem; font-family: 'Outfit'; outline: none;">
+                        </div>
+                        <button onclick="sendEmergencyRequest()" class="btn" style="width: 100%; background-color: #DC2626; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 700; padding: 0.85rem; box-shadow: 0 4px 10px rgba(220, 38, 38, 0.2);">📤 Send Request</button>
+                    </div>
+
+                    <!-- Upcoming Blood Drives -->
+                    <div class="dash-card">
+                        <h3 style="margin: 0 0 1.5rem 0; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-calendar-days" style="color: #DC2626;"></i> Upcoming Drives</h3>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div style="padding: 1rem; background: #DDD6FE; border-radius: 12px; border-left: 4px solid #8B5CF6;">
+                                <strong style="color: #6B21A8;">City Hospital</strong>
+                                <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; color: #6B7280;"><i class="fa-solid fa-location-dot" style="margin-right: 0.25rem;"></i> City Hospital</p>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: #6B7280;"><i class="fa-solid fa-calendar" style="margin-right: 0.25rem;"></i> Jun 20, 10:00 AM</p>
+                            </div>
+                            <div style="padding: 1rem; background: #DDD6FE; border-radius: 12px; border-left: 4px solid #8B5CF6;">
+                                <strong style="color: #6B21A8;">Red Cross</strong>
+                                <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; color: #6B7280;"><i class="fa-solid fa-location-dot" style="margin-right: 0.25rem;"></i> Red Cross Center</p>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: #6B7280;"><i class="fa-solid fa-calendar" style="margin-right: 0.25rem;"></i> Jun 22, 9:00 AM</p>
+                            </div>
+                            <div style="padding: 1rem; background: #DCFCE7; border-radius: 12px; border-left: 4px solid #10B981;">
+                                <strong style="color: #166534;">Apollo Hospital</strong>
+                                <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; color: #6B7280;"><i class="fa-solid fa-location-dot" style="margin-right: 0.25rem;"></i> Apollo Hospital</p>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: #6B7280;"><i class="fa-solid fa-calendar" style="margin-right: 0.25rem;"></i> Jun 25, 11:00 AM</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+ 
+            <!-- Map & Nearby Donors Section -->
+            <div class="dash-card" style="margin-bottom: 2rem;">
+                <h3 style="margin: 0 0 1.5rem 0; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-location-dot" style="color: #DC2626;"></i> Nearby Donors (5km Radius)</h3>
+                <div style="width: 100%; height: 400px; border-radius: 16px; overflow: hidden; border: 1.5px solid #E2E8F0; box-shadow: 0 4px 10px rgba(15, 23, 42, 0.01);">
+                    <iframe src="map.html" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        // Check if user is logged in
+        function checkLogin() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                alert('Please login first');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function refreshData() {
+            alert('✅ Dashboard data refreshed!');
+            location.reload();
+        }
+
+        async function sendEmergencyRequest() {
+            const blood = document.getElementById('emergencyBlood').value;
+            const units = document.getElementById('emergencyUnits').value;
+            
+            if (blood === 'Select Blood Group') {
+                alert('⚠️ Please select a blood group');
+                return;
+            }
+            
+            if (!units || units < 1) {
+                alert('⚠️ Please enter number of units');
+                return;
+            }
+            
+            try {
+                const donorsRes = await fetch("/api/donors");
+                if (!donorsRes.ok) {
+                    throw new Error("Failed to fetch donors list");
+                }
+                const allDonors = await donorsRes.json();
+                const matchedDonors = allDonors.filter(d => d.bloodGroup === blood);
+
+                if (matchedDonors.length === 0) {
+                    alert(`⚠️ No registered donors found in database with blood group ${blood}.`);
+                    return;
+                }
+
+                const res = await fetch("/send-emergency", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        donors: matchedDonors
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    alert(`🚨 Quick emergency request sent for ${units} units of ${blood} blood!\n\n📢 Successfully sent SMS and Email notifications to ${matchedDonors.length} matching donors!`);
+                    document.getElementById('emergencyBlood').value = 'Select Blood Group';
+                    document.getElementById('emergencyUnits').value = '1';
+                } else {
+                    alert("❌ Failed to send notifications: " + (data.message || "Unknown error"));
+                }
+            } catch (err) {
+                console.error(err);
+                alert("❌ Server connection error while sending emergency requests");
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('currentRole');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Check login and set display name on page load
+        window.addEventListener('load', () => {
+            checkLogin();
+            
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser && currentUser.email) {
+                const namePart = currentUser.email.split('@')[0];
+                const displayName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+                const welcomeNameEl = document.getElementById('welcomeUserName');
+                if (welcomeNameEl) welcomeNameEl.textContent = displayName;
+            }
+        });
+
+        // ================= REGISTER AS DONOR MODAL FUNCTIONS =================
+        function openRegisterDonorModal(event) {
+            if (event) event.preventDefault();
+            
+            // Show modal
+            const modal = document.getElementById("registerDonorModal");
+            if (modal) modal.style.display = "flex";
+            
+            // Pre-fill user data
+            prefillUserData();
+            
+            // Fetch GPS location automatically
+            fetchGPSLocation();
+        }
+
+        function closeRegisterDonorModal() {
+            const modal = document.getElementById("registerDonorModal");
+            if (modal) modal.style.display = "none";
+        }
+
+        function prefillUserData() {
+            try {
+                const currentUserStr = localStorage.getItem("currentUser");
+                if (!currentUserStr) return;
+                const currentUser = JSON.parse(currentUserStr);
+                const email = currentUser.email;
+                if (!email) return;
+
+                document.getElementById("donorEmail").value = email;
+
+                const usersStr = localStorage.getItem("users") || "[]";
+                const users = JSON.parse(usersStr);
+                const matchingUser = users.find(u => u.email === email);
+                
+                if (matchingUser) {
+                    if (matchingUser.name) {
+                        document.getElementById("donorName").value = matchingUser.name;
+                    }
+                    if (matchingUser.phone) {
+                        document.getElementById("donorPhone").value = matchingUser.phone;
+                    }
+                    if (matchingUser.bloodGroup) {
+                        document.getElementById("donorBloodGroup").value = matchingUser.bloodGroup;
+                    }
+                }
+            } catch (err) {
+                console.error("Error prefilling user data:", err);
+            }
+        }
+
+        function fetchGPSLocation() {
+            const gpsStatus = document.getElementById("gpsStatus");
+            const locationInput = document.getElementById("donorLocationUrl");
+            
+            if (gpsStatus) {
+                gpsStatus.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Acquiring GPS coordinates...';
+                gpsStatus.style.color = '#64748B';
+            }
+            if (locationInput) {
+                locationInput.value = '';
+                locationInput.placeholder = 'Acquiring GPS coordinates...';
+            }
+
+            if (!navigator.geolocation) {
+                if (gpsStatus) {
+                    gpsStatus.innerHTML = '<i class="fa-solid fa-circle-exclamation" style="color: #EF4444;"></i> Geolocation not supported by this browser.';
+                    gpsStatus.style.color = '#EF4444';
+                }
+                if (locationInput) {
+                    locationInput.placeholder = 'Geolocation not supported';
+                }
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const coordsStr = `${lat}, ${lng}`;
+                    
+                    if (locationInput) {
+                        locationInput.value = coordsStr;
+                    }
+                    if (gpsStatus) {
+                        gpsStatus.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #10B981;"></i> GPS Coordinates captured successfully!';
+                        gpsStatus.style.color = '#10B981';
+                    }
+                },
+                (error) => {
+                    console.error("GPS capture error:", error);
+                    let errMsg = "Location permission denied. Please enable location services.";
+                    if (error.code === error.POSITION_UNAVAILABLE) {
+                        errMsg = "Location information is unavailable.";
+                    } else if (error.code === error.TIMEOUT) {
+                        errMsg = "The request to get user location timed out.";
+                    }
+                    
+                    if (gpsStatus) {
+                        gpsStatus.innerHTML = `<i class="fa-solid fa-circle-xmark" style="color: #EF4444;"></i> ${errMsg}`;
+                        gpsStatus.style.color = '#EF4444';
+                    }
+                    if (locationInput) {
+                        locationInput.placeholder = 'Permission denied / unavailable';
+                    }
+                    alert("⚠️ Geolocation error: " + errMsg);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        async function submitDonorRegistration(event) {
+            event.preventDefault();
+
+            const name = document.getElementById("donorName").value.trim();
+            const phone = document.getElementById("donorPhone").value.trim();
+            const email = document.getElementById("donorEmail").value.trim();
+            const bloodGroup = document.getElementById("donorBloodGroup").value;
+            const locationUrl = document.getElementById("donorLocationUrl").value.trim();
+
+            if (!name || !phone || !email || !bloodGroup || !locationUrl) {
+                alert("⚠️ Please fill in all required fields and capture GPS location.");
+                return;
+            }
+
+            const phonePattern = /^[0-9]{10}$/;
+            if (!phonePattern.test(phone)) {
+                alert("❌ Please enter a valid 10-digit phone number.");
+                return;
+            }
+
+            const payload = {
+                name,
+                phone,
+                email,
+                bloodGroup,
+                locationUrl
+            };
+
+            try {
+                // Show submitting state
+                const submitBtn = document.querySelector("#registerDonorForm .btn-submit");
+                const originalText = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...';
+
+                const response = await fetch("/api/donors", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert("🎉 Successfully registered as a blood donor!");
+                    
+                    // Update currentRole in local storage if registered successfully
+                    localStorage.setItem("currentRole", "donor");
+                    
+                    // Add user to local users database with donor role if matches email
+                    try {
+                        const usersStr = localStorage.getItem("users") || "[]";
+                        const users = JSON.parse(usersStr);
+                        const matchingIdx = users.findIndex(u => u.email === email);
+                        if (matchingIdx !== -1) {
+                            users[matchingIdx].role = "donor";
+                            users[matchingIdx].phone = phone;
+                            users[matchingIdx].name = name;
+                            users[matchingIdx].bloodGroup = bloodGroup;
+                            users[matchingIdx].locationUrl = locationUrl;
+                        } else {
+                            users.push({ email, name, phone, bloodGroup, locationUrl, role: "donor" });
+                        }
+                        localStorage.setItem("users", JSON.stringify(users));
+                    } catch (err) {
+                        console.error("Local storage update error:", err);
+                    }
+
+                    closeRegisterDonorModal();
+                    
+                    // Refresh data or reload
+                    refreshData();
+                } else {
+                    alert("❌ Registration failed: " + (data.message || "Unknown error"));
+                }
+                
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+
+            } catch (err) {
+                console.error("Network error during donor registration:", err);
+                alert("❌ Connection error. Please make sure the server is running and try again.");
+                
+                const submitBtn = document.querySelector("#registerDonorForm .btn-submit");
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Register Now';
+                }
+            }
+        }
+    </script>
+
+    <!-- Register as Donor Modal -->
+    <div id="registerDonorModal" class="donor-modal-overlay">
+        <div class="donor-modal-content">
+            <div class="donor-modal-header">
+                <h3><i class="fa-solid fa-hand-holding-medical" style="color: #DC2626; margin-right: 0.5rem;"></i> Register as Donor</h3>
+                <button class="donor-modal-close" onclick="closeRegisterDonorModal()">&times;</button>
+            </div>
+            <p style="margin: 0 0 1.5rem 0; color: #64748B; font-size: 0.9rem;">Join RedBridge as a donor and help save lives nearby. Please confirm your details below.</p>
+            
+            <form id="registerDonorForm" onsubmit="submitDonorRegistration(event)">
+                <div class="donor-form-group">
+                    <label for="donorName">Full Name *</label>
+                    <div class="input-wrapper">
+                        <i class="fa-regular fa-user"></i>
+                        <input type="text" id="donorName" placeholder="Enter your full name" required>
+                    </div>
+                </div>
+
+                <div class="donor-form-group">
+                    <label for="donorPhone">Phone Number *</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="tel" id="donorPhone" placeholder="Enter 10-digit phone number" pattern="[0-9]{10}" maxlength="10" required>
+                    </div>
+                </div>
+
+                <div class="donor-form-group">
+                    <label for="donorEmail">Email Address *</label>
+                    <div class="input-wrapper">
+                        <i class="fa-regular fa-envelope"></i>
+                        <input type="email" id="donorEmail" placeholder="Enter your email" required>
+                    </div>
+                </div>
+
+                <div class="donor-form-row">
+                    <div class="donor-form-group">
+                        <label for="donorBloodGroup">Blood Group *</label>
+                        <select id="donorBloodGroup" required>
+                            <option value="" disabled selected>Select</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+
+                    <div class="donor-form-group" style="flex: 1.5;">
+                        <label>GPS Location *</label>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <div class="input-wrapper" style="flex: 1; margin: 0;">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <input type="text" id="donorLocationUrl" placeholder="Fetching coordinates..." readonly required>
+                            </div>
+                            <button type="button" class="gps-btn" onclick="fetchGPSLocation()" title="Fetch current GPS Coordinates">
+                                <i class="fa-solid fa-crosshairs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="gpsStatus" style="font-size: 0.8rem; color: #64748B; margin: -0.5rem 0 1.5rem 0; display: flex; align-items: center; gap: 0.4rem;">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Initializing GPS capture...
+                </div>
+
+                <div class="donor-modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeRegisterDonorModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Register Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

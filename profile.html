@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - RedBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="translation.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif !important;
+            margin: 0;
+            padding: 0;
+            background-color: #F8FAFC;
+        }
+
+        .dashboard-modern {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar - white background, light right border */
+        .sidebar-modern {
+            width: 260px;
+            background: #FFFFFF;
+            border-right: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        /* Main content container */
+        .main-new {
+            flex: 1;
+            background-color: #F8FAFC;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Sidebar links styling */
+        .sidebar-menu {
+            list-style: none;
+            padding: 1.5rem 0.75rem;
+            margin: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item a:hover {
+            color: #DC2626;
+            background: #FEF2F2;
+        }
+
+        .sidebar-item.active a {
+            color: #FFFFFF;
+            background: #DC2626;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+
+        .sidebar-item.active a i {
+            color: #FFFFFF;
+        }
+
+        .sidebar-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            color: #64748B;
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-item a:hover i {
+            color: #DC2626;
+        }
+
+        /* User bar header */
+        .user-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-modern {
+                flex-direction: column !important;
+            }
+            .sidebar-modern {
+                width: 100% !important;
+                height: auto !important;
+                border-right: none !important;
+                border-bottom: 1px solid #E2E8F0 !important;
+            }
+            .sidebar-menu {
+                flex-direction: row !important;
+                overflow-x: auto !important;
+                padding: 0.75rem !important;
+                white-space: nowrap !important;
+            }
+            .sidebar-item a {
+                padding: 0.6rem 0.8rem !important;
+            }
+            .main-new {
+                padding: 1rem !important;
+            }
+            .user-header-bar {
+                padding: 1rem !important;
+            }
+            #profileLayout {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-modern">
+        <!-- Sidebar -->
+        <aside class="sidebar-modern">
+            <!-- Logo -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 0.75rem;">
+                <img src="logo.png" alt="RedBridge Logo" style="width: 44px; height: 44px; border-radius: 50%;">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 1.15rem; color: #0F172A; line-height: 1.1;">RedBridge</span>
+                    <span style="font-weight: 600; font-size: 0.65rem; color: #DC2626; letter-spacing: 0.3px;">Donate Blood. Save Lives</span>
+                </div>
+            </div>
+
+            <!-- Menu Items -->
+            <ul class="sidebar-menu">
+                <li class="sidebar-item"><a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li class="sidebar-item"><a href="donor.html"><i class="fa-solid fa-magnifying-glass"></i> <span>Find Donors</span></a></li>
+                <li class="sidebar-item"><a href="emergency.html"><i class="fa-solid fa-file-invoice"></i> <span>Requests</span></a></li>
+                <li class="sidebar-item"><a href="dashboard.html"><i class="fa-solid fa-hand-holding-heart"></i> <span>Donations</span></a></li>
+                <li class="sidebar-item"><a href="emergency.html"><i class="fa-solid fa-circle-exclamation"></i> <span>Emergency</span></a></li>
+                <li class="sidebar-item"><a href="messages.html"><i class="fa-solid fa-message"></i> <span>Messages</span></a></li>
+                <li class="sidebar-item active"><a href="profile.html"><i class="fa-solid fa-user"></i> <span>Profile</span></a></li>
+                <li class="sidebar-item"><a href="settings.html"><i class="fa-solid fa-gear"></i> <span>Settings</span></a></li>
+            </ul>
+
+            <!-- Logout -->
+            <div style="padding: 1rem 1.5rem; border-top: 1px solid #F1F5F9;">
+                <button onclick="logout()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.75rem; border-radius: 10px; color: #475569; font-family: 'Outfit'; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-new">
+            <!-- Header Bar -->
+            <header class="user-header-bar">
+                <div>
+                    <h1 style="margin: 0; font-size: 1.6rem; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-user" style="color: #DC2626;"></i> My Profile</h1>
+                    <p style="margin: 0.25rem 0 0 0; color: #64748B; font-size: 0.9rem; font-weight: 500;">Manage your account details and view donation logs</p>
+                </div>
+                
+                <!-- User Profile Display -->
+                <div style="display: flex; align-items: center; gap: 1rem;" id="headerUserProfile">
+                    <div style="position: relative; cursor: pointer; display: flex; align-items: center; margin-right: 0.25rem;">
+                        <i class="fa-regular fa-bell" style="font-size: 1.35rem; color: #475569;"></i>
+                        <span style="position: absolute; top: -6px; right: -6px; background: #DC2626; color: white; border-radius: 50%; width: 17px; height: 17px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; font-weight: 800;">3</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; border-left: 1px solid #E2E8F0; padding-left: 1rem;">
+                        <div style="text-align: left;">
+                            <div style="font-weight: 700; font-size: 0.9rem; color: #0F172A; line-height: 1.2;" id="headerUserName">John Doe</div>
+                            <div style="font-size: 0.75rem; color: #64748B;" id="headerUserLoc">Bangalore, Karnataka</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;" id="profileLayout">
+                <!-- Left: Profile info and stats -->
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    
+                    <!-- Profile card -->
+                    <div class="card" style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 2.5rem; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                        <div style="width: 100px; height: 100px; margin: 0 auto 1.5rem; background: linear-gradient(135deg, #DC2626, #991B1B); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2.5rem; font-weight: 800; box-shadow: 0 8px 16px -4px rgba(220,38,38,0.3);">
+                            JD
+                        </div>
+                        <h2 style="margin: 0 0 0.25rem 0; font-size: 1.4rem; font-weight: 800; color: #0F172A;" id="profileDisplayName">John Doe</h2>
+                        <p style="margin: 0; color: #64748B; font-size: 0.9rem; font-weight: 500;">Member since June 2024</p>
+                        <button onclick="editProfile()" style="background: white; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.6rem 1.5rem; border-radius: 10px; font-family: 'Outfit'; font-weight: 700; font-size: 0.88rem; cursor: pointer; margin-top: 1.25rem; transition: all 0.2s;">✏️ Edit Profile</button>
+                    </div>
+
+                    <!-- Personal Information -->
+                    <div class="card" style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                        <h3 style="margin: 0 0 1.5rem 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">Personal Information</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div>
+                                <span style="font-size: 0.78rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">Full Name</span>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.95rem; font-weight: 700; color: #0F172A;" id="infoName">John Doe</p>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.78rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">Blood Group</span>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.95rem; font-weight: 800; color: #DC2626;" id="infoBlood">A+</p>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.78rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">Email Address</span>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.95rem; font-weight: 700; color: #0F172A;" id="infoEmail">john@example.com</p>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.78rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">Phone Number</span>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.95rem; font-weight: 700; color: #0F172A;" id="infoPhone">+91 9876543210</p>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.78rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">Date of Birth</span>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.95rem; font-weight: 700; color: #0F172A;" id="infoDOB">January 15, 1990</p>
+                            </div>
+                            <div>
+                                <span style="font-size: 0.78rem; font-weight: 800; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">Location</span>
+                                <p style="margin: 0.25rem 0 0 0; font-size: 0.95rem; font-weight: 700; color: #0F172A;" id="infoLocation">Bangalore, Karnataka</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics grid -->
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                        <div style="background: white; border-radius: 16px; border: 1px solid #E2E8F0; padding: 1rem; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: #DC2626;">3</div>
+                            <div style="font-size: 0.7rem; font-weight: 600; color: #64748B; text-transform: uppercase; margin-top: 0.25rem;">Donations</div>
+                        </div>
+                        <div style="background: white; border-radius: 16px; border: 1px solid #E2E8F0; padding: 1rem; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: #16A34A;">9</div>
+                            <div style="font-size: 0.7rem; font-weight: 600; color: #64748B; text-transform: uppercase; margin-top: 0.25rem;">Lives Saved</div>
+                        </div>
+                        <div style="background: white; border-radius: 16px; border: 1px solid #E2E8F0; padding: 1rem; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: #D97706;">1</div>
+                            <div style="font-size: 0.7rem; font-weight: 600; color: #64748B; text-transform: uppercase; margin-top: 0.25rem;">Responses</div>
+                        </div>
+                        <div style="background: white; border-radius: 16px; border: 1px solid #E2E8F0; padding: 1rem; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                            <div style="font-size: 1.3rem; font-weight: 800; color: #16A34A;"><i class="fa-solid fa-circle-check"></i></div>
+                            <div style="font-size: 0.7rem; font-weight: 600; color: #64748B; text-transform: uppercase; margin-top: 0.25rem;">Eligible</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right: Donation history & Eligibility Status -->
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    
+                    <!-- Eligibility Status Card -->
+                    <div style="background: #E8F5E9; border-radius: 20px; border: 1.5px solid #C8E6C9; padding: 1.75rem; color: #1B5E20; display: flex; align-items: flex-start; gap: 1rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                        <div style="width: 44px; height: 44px; border-radius: 50%; background: #A5D6A7; color: #1B5E20; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin: 0 0 0.35rem 0; font-size: 1.15rem; font-weight: 800;">Eligible to Donate</h3>
+                            <p style="margin: 0; font-size: 0.88rem; color: #2E7D32; line-height: 1.45; font-weight: 500;">You are eligible to donate blood today! Last donation was 2 months ago.</p>
+                        </div>
+                    </div>
+
+                    <!-- Donation History list -->
+                    <div class="card" style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                        <h3 style="margin: 0 0 1.5rem 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">Donation History</h3>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                            <!-- History item 1 -->
+                            <div style="padding-bottom: 1rem; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong style="font-size: 0.95rem; color: #0F172A; display: block;">Apollo Hospital</strong>
+                                    <span style="font-size: 0.8rem; color: #64748B;"><i class="fa-regular fa-calendar"></i> April 10, 2024</span>
+                                </div>
+                                <span style="font-size: 0.85rem; font-weight: 700; color: #16A34A; display: flex; align-items: center; gap: 0.25rem;"><i class="fa-solid fa-circle-check"></i> Successful</span>
+                            </div>
+
+                            <!-- History item 2 -->
+                            <div style="padding-bottom: 1rem; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong style="font-size: 0.95rem; color: #0F172A; display: block;">Red Cross Center</strong>
+                                    <span style="font-size: 0.8rem; color: #64748B;"><i class="fa-regular fa-calendar"></i> February 20, 2024</span>
+                                </div>
+                                <span style="font-size: 0.85rem; font-weight: 700; color: #16A34A; display: flex; align-items: center; gap: 0.25rem;"><i class="fa-solid fa-circle-check"></i> Successful</span>
+                            </div>
+
+                            <!-- History item 3 -->
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong style="font-size: 0.95rem; color: #0F172A; display: block;">City Hospital</strong>
+                                    <span style="font-size: 0.8rem; color: #64748B;"><i class="fa-regular fa-calendar"></i> December 15, 2023</span>
+                                </div>
+                                <span style="font-size: 0.85rem; font-weight: 700; color: #16A34A; display: flex; align-items: center; gap: 0.25rem;"><i class="fa-solid fa-circle-check"></i> Successful</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional actions -->
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                        <button onclick="scheduleDonation()" style="background: #DC2626; color: white; border: none; padding: 0.8rem 1rem; border-radius: 12px; font-family: 'Outfit'; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15); display: flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap;"><i class="fa-solid fa-calendar-days"></i> Schedule</button>
+                        <button id="registerDonorBtn" onclick="registerAsDonor()" style="background: #16A34A; color: white; border: none; padding: 0.8rem 1rem; border-radius: 12px; font-family: 'Outfit'; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15); display: flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap;"><i class="fa-solid fa-user-plus"></i> Register Donor</button>
+                        <button onclick="downloadCertificate()" style="background: white; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.8rem 1rem; border-radius: 12px; font-family: 'Outfit'; font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.4rem; white-space: nowrap;"><i class="fa-solid fa-award"></i> Certificate</button>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let isEditing = false;
+
+        // Check if user is logged in
+        function checkLogin() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                alert('Please login first');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('currentRole');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Dynamic user profile check on page load
+        document.addEventListener("DOMContentLoaded", async () => {
+            checkLogin();
+            
+            const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            const userNameEl = document.getElementById("headerUserName");
+            const userLocEl = document.getElementById("headerUserLoc");
+            
+            const profileDisplayName = document.getElementById("profileDisplayName");
+            const infoName = document.getElementById("infoName");
+            const infoBlood = document.getElementById("infoBlood");
+            const infoEmail = document.getElementById("infoEmail");
+            const infoPhone = document.getElementById("infoPhone");
+            const infoDOB = document.getElementById("infoDOB");
+            const infoLocation = document.getElementById("infoLocation");
+            
+            if (currentUser) {
+                const userEmail = currentUser.email;
+                const namePart = userEmail.split('@')[0];
+                const displayName = currentUser.name || (namePart.charAt(0).toUpperCase() + namePart.slice(1));
+                
+                if (userNameEl) userNameEl.textContent = displayName;
+                if (profileDisplayName) profileDisplayName.textContent = displayName;
+                if (infoName) infoName.textContent = displayName;
+                if (infoEmail) infoEmail.textContent = userEmail;
+                if (infoBlood) infoBlood.textContent = currentUser.bloodGroup || "A+";
+                if (infoDOB) infoDOB.textContent = currentUser.dob || "January 15, 1990";
+                if (infoLocation) infoLocation.textContent = currentUser.location || "Bangalore, Karnataka";
+                
+                if (currentUser.phone) {
+                    if (userLocEl) userLocEl.textContent = `${currentUser.location || 'Bangalore, Karnataka'} (Mobile: ${currentUser.phone})`;
+                    if (infoPhone) infoPhone.textContent = `+91 ${currentUser.phone}`;
+                } else {
+                    if (infoPhone) infoPhone.textContent = "N/A";
+                    if (userLocEl) userLocEl.textContent = currentUser.location || "Bangalore, Karnataka";
+                }
+
+                // Update initials avatar on profile card
+                const avatarDiv = document.querySelector('div[style*="background: linear-gradient(135deg, #DC2626"]');
+                if (avatarDiv && displayName) {
+                    const initials = displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                    avatarDiv.textContent = initials || "JD";
+                }
+
+                // Check if current user is already registered as a donor
+                try {
+                    const res = await fetch("/api/donors");
+                    if (res.ok) {
+                        const donorsList = await res.json();
+                        const isRegistered = donorsList.some(d => d.email === currentUser.email);
+                        const registerBtn = document.getElementById("registerDonorBtn");
+                        if (registerBtn && isRegistered) {
+                            registerBtn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Registered`;
+                            registerBtn.style.background = "#E2E8F0";
+                            registerBtn.style.color = "#94A3B8";
+                            registerBtn.style.boxShadow = "none";
+                            registerBtn.disabled = true;
+                            registerBtn.style.cursor = "default";
+                        }
+                    }
+                } catch (e) {
+                    console.error("Error loading donor status:", e);
+                }
+            }
+        });
+
+        function editProfile() {
+            const btn = document.querySelector('button[onclick="editProfile()"]');
+            
+            const infoName = document.getElementById("infoName");
+            const infoBlood = document.getElementById("infoBlood");
+            const infoEmail = document.getElementById("infoEmail");
+            const infoPhone = document.getElementById("infoPhone");
+            const infoDOB = document.getElementById("infoDOB");
+            const infoLocation = document.getElementById("infoLocation");
+            
+            if (!isEditing) {
+                isEditing = true;
+                btn.innerHTML = "💾 Save Profile";
+                btn.style.background = "#DC2626";
+                btn.style.color = "white";
+                btn.style.borderColor = "#DC2626";
+                
+                const currentName = infoName.textContent.trim();
+                const currentBlood = infoBlood.textContent.trim();
+                const currentEmail = infoEmail.textContent.trim();
+                const currentPhone = infoPhone.textContent.trim().replace('+91 ', '');
+                const currentDOB = infoDOB.textContent.trim();
+                const currentLoc = infoLocation.textContent.trim();
+                
+                infoName.innerHTML = `<input type="text" id="editName" value="${currentName}" style="width:100%; padding:0.4rem; border:1px solid #CBD5E1; border-radius:6px; font-family:'Outfit'; font-size:0.95rem; font-weight:700; color:#0F172A; box-sizing:border-box;">`;
+                
+                const bloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+                let bloodOptions = bloodGroups.map(bg => `<option value="${bg}" ${bg === currentBlood ? 'selected' : ''}>${bg}</option>`).join('');
+                infoBlood.innerHTML = `<select id="editBlood" style="width:100%; padding:0.4rem; border:1px solid #CBD5E1; border-radius:6px; font-family:'Outfit'; font-size:0.95rem; font-weight:800; color:#DC2626; outline:none; background:white; box-sizing:border-box;">${bloodOptions}</select>`;
+                
+                infoEmail.innerHTML = `<input type="email" id="editEmail" value="${currentEmail}" style="width:100%; padding:0.4rem; border:1px solid #CBD5E1; border-radius:6px; font-family:'Outfit'; font-size:0.95rem; font-weight:700; color:#0F172A; box-sizing:border-box;">`;
+                infoPhone.innerHTML = `<input type="tel" id="editPhone" value="${currentPhone}" style="width:100%; padding:0.4rem; border:1px solid #CBD5E1; border-radius:6px; font-family:'Outfit'; font-size:0.95rem; font-weight:700; color:#0F172A; box-sizing:border-box;">`;
+                infoDOB.innerHTML = `<input type="text" id="editDOB" value="${currentDOB}" style="width:100%; padding:0.4rem; border:1px solid #CBD5E1; border-radius:6px; font-family:'Outfit'; font-size:0.95rem; font-weight:700; color:#0F172A; box-sizing:border-box;">`;
+                infoLocation.innerHTML = `<input type="text" id="editLocation" value="${currentLoc}" style="width:100%; padding:0.4rem; border:1px solid #CBD5E1; border-radius:6px; font-family:'Outfit'; font-size:0.95rem; font-weight:700; color:#0F172A; box-sizing:border-box;">`;
+            } else {
+                const editName = document.getElementById("editName").value.trim();
+                const editBlood = document.getElementById("editBlood").value.trim();
+                const editEmail = document.getElementById("editEmail").value.trim();
+                const editPhone = document.getElementById("editPhone").value.trim();
+                const editDOB = document.getElementById("editDOB").value.trim();
+                const editLocation = document.getElementById("editLocation").value.trim();
+                
+                if (!editName || !editEmail) {
+                    alert("Name and Email cannot be empty.");
+                    return;
+                }
+                
+                const currentUser = JSON.parse(localStorage.getItem("currentUser")) || {};
+                currentUser.name = editName;
+                currentUser.bloodGroup = editBlood;
+                currentUser.email = editEmail;
+                currentUser.phone = editPhone;
+                currentUser.dob = editDOB;
+                currentUser.location = editLocation;
+                
+                localStorage.setItem("currentUser", JSON.stringify(currentUser));
+                
+                isEditing = false;
+                btn.innerHTML = "✏️ Edit Profile";
+                btn.style.background = "white";
+                btn.style.color = "#475569";
+                btn.style.borderColor = "#E2E8F0";
+                
+                infoName.textContent = editName;
+                infoBlood.textContent = editBlood;
+                infoEmail.textContent = editEmail;
+                infoPhone.textContent = editPhone ? `+91 ${editPhone}` : "N/A";
+                infoDOB.textContent = editDOB;
+                infoLocation.textContent = editLocation;
+                
+                const profileDisplayName = document.getElementById("profileDisplayName");
+                if (profileDisplayName) profileDisplayName.textContent = editName;
+                
+                const userNameEl = document.getElementById("headerUserName");
+                if (userNameEl) userNameEl.textContent = editName;
+                
+                const userLocEl = document.getElementById("headerUserLoc");
+                if (userLocEl) userLocEl.textContent = editLocation + (editPhone ? ` (Mobile: ${editPhone})` : '');
+                
+                const avatarDiv = document.querySelector('div[style*="background: linear-gradient(135deg, #DC2626"]');
+                if (avatarDiv && editName) {
+                    const initials = editName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                    avatarDiv.textContent = initials || "JD";
+                }
+                
+                alert("✅ Profile updated successfully!");
+            }
+        }
+
+        function scheduleDonation() {
+            alert("Opening donation booking system...");
+        }
+
+        async function registerAsDonor() {
+            const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            if (!currentUser) {
+                alert(window.getCurrentTranslation ? window.getCurrentTranslation("alert_login_first") : "Please login first");
+                return;
+            }
+            
+            const bloodGroup = currentUser.bloodGroup || "A+";
+            const phone = currentUser.phone;
+            const name = currentUser.name || currentUser.email.split('@')[0];
+            const locationName = currentUser.location || "Bangalore, Karnataka";
+            
+            if (!phone) {
+                alert("⚠️ Please update your phone number in your profile before registering as a donor.");
+                return;
+            }
+
+            if (confirm(`Would you like to register as a Blood Donor with the following details?\n\nName: ${name}\nBlood Group: ${bloodGroup}\nPhone: ${phone}\nLocation: ${locationName}`)) {
+                try {
+                    const res = await fetch("/api/donors", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            name,
+                            phone,
+                            email: currentUser.email,
+                            bloodGroup,
+                            locationUrl: "12.9716,77.5946" // Default coords for Bangalore
+                        })
+                    });
+
+                    const data = await res.json();
+                    if (res.ok) {
+                        alert("🎉 Congratulations! You are now registered as a Blood Donor.");
+                        location.reload();
+                    } else {
+                        alert("❌ Registration failed: " + (data.message || "Unknown error"));
+                    }
+                } catch (err) {
+                    console.error(err);
+                    alert("❌ Server error during donor registration.");
+                }
+            }
+        }
+
+        function downloadCertificate() {
+            alert("Downloading Certificate PDF...");
+        }
+    </script>
+</body>
+</html>

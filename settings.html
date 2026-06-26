@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - RedBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="translation.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif !important;
+            margin: 0;
+            padding: 0;
+            background-color: #F8FAFC;
+        }
+
+        .dashboard-modern {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar - white background, light right border */
+        .sidebar-modern {
+            width: 260px;
+            background: #FFFFFF;
+            border-right: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        /* Main content container */
+        .main-new {
+            flex: 1;
+            background-color: #F8FAFC;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Sidebar links styling */
+        .sidebar-menu {
+            list-style: none;
+            padding: 1.5rem 0.75rem;
+            margin: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item a:hover {
+            color: #DC2626;
+            background: #FEF2F2;
+        }
+
+        .sidebar-item.active a {
+            color: #FFFFFF;
+            background: #DC2626;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+
+        .sidebar-item.active a i {
+            color: #FFFFFF;
+        }
+
+        .sidebar-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            color: #64748B;
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-item a:hover i {
+            color: #DC2626;
+        }
+
+        /* User bar header */
+        .user-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-modern {
+                flex-direction: column !important;
+            }
+            .sidebar-modern {
+                width: 100% !important;
+                height: auto !important;
+                border-right: none !important;
+                border-bottom: 1px solid #E2E8F0 !important;
+            }
+            .sidebar-menu {
+                flex-direction: row !important;
+                overflow-x: auto !important;
+                padding: 0.75rem !important;
+                white-space: nowrap !important;
+            }
+            .sidebar-item a {
+                padding: 0.6rem 0.8rem !important;
+            }
+            .main-new {
+                padding: 1rem !important;
+            }
+            .user-header-bar {
+                padding: 1rem !important;
+            }
+            #settingsLayout {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-modern">
+        <!-- Sidebar -->
+        <aside class="sidebar-modern">
+            <!-- Logo -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 0.75rem;">
+                <img src="logo.png" alt="RedBridge Logo" style="width: 44px; height: 44px; border-radius: 50%;">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 1.15rem; color: #0F172A; line-height: 1.1;">RedBridge</span>
+                    <span style="font-weight: 600; font-size: 0.65rem; color: #DC2626; letter-spacing: 0.3px;">Donate Blood. Save Lives</span>
+                </div>
+            </div>
+
+            <!-- Menu Items -->
+            <ul class="sidebar-menu">
+                <li class="sidebar-item"><a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li class="sidebar-item"><a href="donor.html"><i class="fa-solid fa-magnifying-glass"></i> <span>Find Donors</span></a></li>
+                <li class="sidebar-item"><a href="emergency.html"><i class="fa-solid fa-file-invoice"></i> <span>Requests</span></a></li>
+                <li class="sidebar-item"><a href="dashboard.html"><i class="fa-solid fa-hand-holding-heart"></i> <span>Donations</span></a></li>
+                <li class="sidebar-item"><a href="emergency.html"><i class="fa-solid fa-circle-exclamation"></i> <span>Emergency</span></a></li>
+                <li class="sidebar-item"><a href="messages.html"><i class="fa-solid fa-message"></i> <span>Messages</span></a></li>
+                <li class="sidebar-item"><a href="profile.html"><i class="fa-solid fa-user"></i> <span>Profile</span></a></li>
+                <li class="sidebar-item active"><a href="settings.html"><i class="fa-solid fa-gear"></i> <span>Settings</span></a></li>
+            </ul>
+
+            <!-- Logout -->
+            <div style="padding: 1rem 1.5rem; border-top: 1px solid #F1F5F9;">
+                <button onclick="logout()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.75rem; border-radius: 10px; color: #475569; font-family: 'Outfit'; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-new">
+            <!-- Header Bar -->
+            <header class="user-header-bar">
+                <div>
+                    <h1 style="margin: 0; font-size: 1.6rem; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-gear" style="color: #DC2626;"></i> Settings</h1>
+                    <p style="margin: 0.25rem 0 0 0; color: #64748B; font-size: 0.9rem; font-weight: 500;">Manage your account security, notification settings, and preferences</p>
+                </div>
+                
+                <!-- User Profile Display -->
+                <div style="display: flex; align-items: center; gap: 1rem;" id="headerUserProfile">
+                    <div style="position: relative; cursor: pointer; display: flex; align-items: center; margin-right: 0.25rem;">
+                        <i class="fa-regular fa-bell" style="font-size: 1.35rem; color: #475569;"></i>
+                        <span style="position: absolute; top: -6px; right: -6px; background: #DC2626; color: white; border-radius: 50%; width: 17px; height: 17px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; font-weight: 800;">3</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; border-left: 1px solid #E2E8F0; padding-left: 1rem;">
+                        <div style="text-align: left;">
+                            <div style="font-weight: 700; font-size: 0.9rem; color: #0F172A; line-height: 1.2;" id="headerUserName">John Doe</div>
+                            <div style="font-size: 0.75rem; color: #64748B;" id="headerUserLoc">Bangalore, Karnataka</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; align-items: start;" id="settingsLayout">
+                <!-- Left: Account & Privacy Settings -->
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    
+                    <!-- Account Settings -->
+                    <div class="card" style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                        <h3 style="margin: 0 0 1.25rem 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">Account Settings</h3>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Email Address</strong>
+                                    <span style="font-size: 0.82rem; color: #64748B;" id="settingsEmail">john@example.com</span>
+                                </div>
+                                <button onclick="changeEmail()" style="background: white; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.4rem 1rem; border-radius: 8px; font-family: 'Outfit'; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;">Change</button>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Phone Number</strong>
+                                    <span style="font-size: 0.82rem; color: #64748B;" id="settingsPhone">+91 9876543210</span>
+                                </div>
+                                <button onclick="changePhone()" style="background: white; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.4rem 1rem; border-radius: 8px; font-family: 'Outfit'; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;">Change</button>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Password</strong>
+                                    <span style="font-size: 0.82rem; color: #64748B;">Last changed 3 months ago</span>
+                                </div>
+                                <button onclick="changePassword()" style="background: white; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.4rem 1rem; border-radius: 8px; font-family: 'Outfit'; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;">Change</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Privacy Settings -->
+                    <div class="card" style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                        <h3 style="margin: 0 0 1.25rem 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">Privacy & Security</h3>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Profile Visibility</strong>
+                                    <span style="font-size: 0.82rem; color: #64748B;">Allow others to see your donor details</span>
+                                </div>
+                                <select style="padding: 0.4rem; border-radius: 8px; border: 1.5px solid #E2E8F0; font-family: 'Outfit'; font-size: 0.85rem; outline: none; background: white; cursor: pointer;">
+                                    <option>Public</option>
+                                    <option>Private</option>
+                                    <option>Donors Only</option>
+                                </select>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Data Collection</strong>
+                                    <span style="font-size: 0.82rem; color: #64748B;">Allow usage analytics to help improve service</span>
+                                </div>
+                                <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #DC2626; cursor: pointer;">
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Two-Factor Authentication</strong>
+                                    <span style="font-size: 0.82rem; color: #64748B;">Secure account access with 2FA setup</span>
+                                </div>
+                                <button onclick="enable2FA()" style="background: white; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.4rem 1rem; border-radius: 8px; font-family: 'Outfit'; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;">Enable</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right: Notification Preferences & Account Management -->
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    
+                    <!-- Notification Settings -->
+                    <div class="card" style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                        <h3 style="margin: 0 0 1.25rem 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">Notification Preferences</h3>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Email Notifications</strong>
+                                    <span style="font-size: 0.8rem; color: #64748B;">Receive updates via email</span>
+                                </div>
+                                <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #DC2626; cursor: pointer;">
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">SMS Alerts</strong>
+                                    <span style="font-size: 0.8rem; color: #64748B;">Receive urgent requests via SMS</span>
+                                </div>
+                                <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #DC2626; cursor: pointer;">
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Reminders</strong>
+                                    <span style="font-size: 0.8rem; color: #64748B;">Notify when eligible to donate</span>
+                                </div>
+                                <input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #DC2626; cursor: pointer;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Management -->
+                    <div class="card" style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                        <h3 style="margin: 0 0 1.25rem 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">Account Management</h3>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Download Your Data</strong>
+                                    <span style="font-size: 0.8rem; color: #64748B;">Export your account data logs</span>
+                                </div>
+                                <button onclick="downloadData()" style="background: white; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.4rem 1rem; border-radius: 8px; font-family: 'Outfit'; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;">Download</button>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid #F1F5F9;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block;">Deactivate Account</strong>
+                                    <span style="font-size: 0.8rem; color: #64748B;">Temporarily disable your profile</span>
+                                </div>
+                                <button onclick="deactivateAccount()" style="background: white; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.4rem 1rem; border-radius: 8px; font-family: 'Outfit'; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;">Deactivate</button>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong style="font-size: 0.92rem; color: #0F172A; display: block; color: #DC2626;">Delete Account</strong>
+                                    <span style="font-size: 0.8rem; color: #64748B;">Permanently erase account details</span>
+                                </div>
+                                <button onclick="deleteAccount()" style="background: white; color: #DC2626; border: 1.5px solid #FCA5A5; padding: 0.4rem 1rem; border-radius: 8px; font-family: 'Outfit'; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: all 0.2s;">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Action Buttons -->
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" onclick="saveSettings()" style="background: #DC2626; color: white; border: none; padding: 0.85rem 1.5rem; border-radius: 12px; font-family: 'Outfit'; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15); flex: 1.2;">Save Settings</button>
+                        <button class="btn btn-outline" onclick="window.history.back()" style="background: white; color: #475569; border: 1.5px solid #E2E8F0; padding: 0.85rem 1.5rem; border-radius: 12px; font-family: 'Outfit'; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; flex: 0.8;">Cancel</button>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        function checkLogin() {
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                alert('Please login first');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('currentRole');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Dynamic user profile check on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            checkLogin();
+            
+            const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            const userNameEl = document.getElementById("headerUserName");
+            const userLocEl = document.getElementById("headerUserLoc");
+            
+            const settingsEmail = document.getElementById("settingsEmail");
+            const settingsPhone = document.getElementById("settingsPhone");
+            
+            if (currentUser) {
+                const userEmail = currentUser.email;
+                const namePart = userEmail.split('@')[0];
+                const displayName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+                
+                if (userNameEl) userNameEl.textContent = displayName;
+                if (settingsEmail) settingsEmail.textContent = userEmail;
+                
+                if (currentUser.phone) {
+                    if (userLocEl) userLocEl.textContent = `Bangalore (Mobile: ${currentUser.phone})`;
+                    if (settingsPhone) settingsPhone.textContent = `+91 ${currentUser.phone}`;
+                } else {
+                    if (settingsPhone) settingsPhone.textContent = "N/A";
+                }
+            }
+        });
+
+        function changeEmail() {
+            alert("Opening change email sheet...");
+        }
+
+        function changePhone() {
+            alert("Opening change phone sheet...");
+        }
+
+        function changePassword() {
+            alert("Opening change password sheet...");
+        }
+
+        function enable2FA() {
+            alert("Setting up 2FA secure keys...");
+        }
+
+        function downloadData() {
+            alert("Preparing account exports PDF/JSON...");
+        }
+
+        function deactivateAccount() {
+            if (confirm("Are you sure you want to deactivate your account?")) {
+                alert("Account deactivated.");
+            }
+        }
+
+        function deleteAccount() {
+            if (confirm("Are you sure you want to permanently delete your account? This action cannot be undone.")) {
+                alert("Account deleted.");
+            }
+        }
+
+        function saveSettings() {
+            alert("Settings saved successfully!");
+        }
+    </script>
+</body>
+</html>

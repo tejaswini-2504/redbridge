@@ -1,0 +1,27 @@
+# Walkthrough: MongoDB Integration for Donor Registration
+
+We have successfully migrated the Donor Registration from `localStorage` static arrays over to a fully functional MongoDB Cloud database backend!
+
+## What was implemented
+
+### 1. Backend API ([backend/server.js](file:///c:/nithin/RedBridge/backend/server.js) & [backend/models/Donor.js](file:///c:/nithin/RedBridge/backend/models/Donor.js))
+- Initialized an **Express** server using `cors` and `express.json()`.
+- Connected to your MongoDB Atlas cluster (`cluster0.nteydtt.mongodb.net`) using the credentials provided via **Mongoose**.
+- Defined a [Donor](file:///c:/nithin/RedBridge/frontend/role.html#18-21) schema to map the new registration fields strictly (`name`, `phone`, `email`, `bloodGroup`, `locationUrl`).
+- Created a `POST /api/donors` endpoint to handle data insertion into MongoDB.
+- Created a `GET /api/donors` endpoint to serve donor data to the frontend dashboard.
+
+### 2. Frontend Connectivity ([script.js](file:///c:/nithin/RedBridge/frontend/script.js) & [dashboard.js](file:///c:/nithin/RedBridge/frontend/dashboard.js))
+- Modified **[registerDonor()](file:///c:/nithin/RedBridge/frontend/script.js#6-45)** in [frontend/script.js](file:///c:/nithin/RedBridge/frontend/script.js) to perform an HTTP `POST` request to `http://localhost:5000/api/donors`. Now, all registered donors are natively stored in your MongoDB instance!
+- Rewrote the donor loading logic in **[dashboard.js](file:///c:/nithin/RedBridge/frontend/dashboard.js)** using an asynchronous [loadDonors()](file:///c:/nithin/RedBridge/frontend/dashboard.js#16-48) method. When the dashboard opens, it automatically attempts to fetch all live data from MongoDB. 
+- Maintained a fallback mechanism so that in case the Node server is offline during testing, the hardcoded donors and `localStorage` mock data will still momentarily render.
+
+## How to Test
+
+1. **Start the backend server:** Open up your terminal inside the `c:\nithin\RedBridge` root folder and run:
+   ```bash
+   node backend/server.js
+   ```
+   You should see: `Server running on port 5000` and `Successfully connected to MongoDB`.
+2. **Register a Donor:** Navigate to your `frontend/index.html` file in the browser, fill out the Donor Registration form, and click **Register as Donor**.
+3. **Verify:** Check your backend terminal for any errors and proceed to the Dashboard to see the new donor fetched directly from MongoDB!

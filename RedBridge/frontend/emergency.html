@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency - RedBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="translation.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif !important;
+            margin: 0;
+            padding: 0;
+            background-color: #F8FAFC;
+        }
+
+        .dashboard-modern {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar - white background, light right border */
+        .sidebar-modern {
+            width: 260px;
+            background: #FFFFFF;
+            border-right: 1px solid #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        /* Main content container */
+        .main-new {
+            flex: 1;
+            background-color: #F8FAFC;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Sidebar links styling */
+        .sidebar-menu {
+            list-style: none;
+            padding: 1.5rem 0.75rem;
+            margin: 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .sidebar-item a {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-item a:hover {
+            color: #DC2626;
+            background: #FEF2F2;
+        }
+
+        .sidebar-item.active a {
+            color: #FFFFFF;
+            background: #DC2626;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+        }
+
+        .sidebar-item.active a i {
+            color: #FFFFFF;
+        }
+
+        .sidebar-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            color: #64748B;
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-item a:hover i {
+            color: #DC2626;
+        }
+
+        /* User bar header */
+        .user-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 20px;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-modern {
+                flex-direction: column !important;
+            }
+            .sidebar-modern {
+                width: 100% !important;
+                height: auto !important;
+                border-right: none !important;
+                border-bottom: 1px solid #E2E8F0 !important;
+            }
+            .sidebar-menu {
+                flex-direction: row !important;
+                overflow-x: auto !important;
+                padding: 0.75rem !important;
+                white-space: nowrap !important;
+            }
+            .sidebar-item a {
+                padding: 0.6rem 0.8rem !important;
+            }
+            .main-new {
+                padding: 1rem !important;
+            }
+            .user-header-bar {
+                padding: 1rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-modern">
+        <!-- Sidebar -->
+        <aside class="sidebar-modern">
+            <!-- Logo -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 0.75rem;">
+                <img src="logo.png" alt="RedBridge Logo" style="width: 44px; height: 44px; border-radius: 50%;">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-weight: 800; font-size: 1.15rem; color: #0F172A; line-height: 1.1;">RedBridge</span>
+                    <span style="font-weight: 600; font-size: 0.65rem; color: #DC2626; letter-spacing: 0.3px;">Donate Blood. Save Lives</span>
+                </div>
+            </div>
+
+            <!-- Menu Items -->
+            <ul class="sidebar-menu">
+                <li class="sidebar-item"><a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li class="sidebar-item"><a href="donor.html"><i class="fa-solid fa-magnifying-glass"></i> <span>Find Donors</span></a></li>
+                <li class="sidebar-item"><a href="emergency.html"><i class="fa-solid fa-file-invoice"></i> <span>Requests</span></a></li>
+                <li class="sidebar-item"><a href="dashboard.html"><i class="fa-solid fa-hand-holding-heart"></i> <span>Donations</span></a></li>
+                <li class="sidebar-item active"><a href="emergency.html"><i class="fa-solid fa-circle-exclamation"></i> <span>Emergency</span></a></li>
+                <li class="sidebar-item"><a href="messages.html"><i class="fa-solid fa-message"></i> <span>Messages</span></a></li>
+                <li class="sidebar-item"><a href="profile.html"><i class="fa-solid fa-user"></i> <span>Profile</span></a></li>
+                <li class="sidebar-item"><a href="settings.html"><i class="fa-solid fa-gear"></i> <span>Settings</span></a></li>
+            </ul>
+
+            <!-- Logout -->
+            <div style="padding: 1rem 1.5rem; border-top: 1px solid #F1F5F9;">
+                <button onclick="logout()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.75rem; border-radius: 10px; color: #475569; font-family: 'Outfit'; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s;">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-new">
+            <!-- Header Bar -->
+            <header class="user-header-bar">
+                <div>
+                    <h1 style="margin: 0; font-size: 1.6rem; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-circle-exclamation" style="color: #DC2626;"></i> Emergency Request</h1>
+                    <p style="margin: 0.25rem 0 0 0; color: #64748B; font-size: 0.9rem; font-weight: 500;">Submit emergency alerts and contact matching donors instantly</p>
+                </div>
+                
+                <!-- User Profile Display -->
+                <div style="display: flex; align-items: center; gap: 1rem;" id="headerUserProfile">
+                    <div style="position: relative; cursor: pointer; display: flex; align-items: center; margin-right: 0.25rem;">
+                        <i class="fa-regular fa-bell" style="font-size: 1.35rem; color: #475569;"></i>
+                        <span style="position: absolute; top: -6px; right: -6px; background: #DC2626; color: white; border-radius: 50%; width: 17px; height: 17px; font-size: 0.65rem; display: flex; align-items: center; justify-content: center; font-weight: 800;">3</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; border-left: 1px solid #E2E8F0; padding-left: 1rem;">
+                        <div style="text-align: left;">
+                            <div style="font-weight: 700; font-size: 0.9rem; color: #0F172A; line-height: 1.2;" id="headerUserName">John Doe</div>
+                            <div style="font-size: 0.75rem; color: #64748B;" id="headerUserLoc">Bangalore, Karnataka</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2rem; align-items: start;" id="emergencyLayout">
+                <!-- Left: Form and Active Requests -->
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    
+                    <!-- Emergency Request Form -->
+                    <div class="card" style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                        <h2 style="margin: 0 0 1.5rem 0; font-size: 1.3rem; font-weight: 800; color: #0F172A;">Submit Blood Request</h2>
+                        <div class="card-body" style="padding: 0;">
+                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                <label style="font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem;">Blood Group Required *</label>
+                                <select id="emergencyBlood" required style="padding: 0.75rem 1rem; border: 1.5px solid #E2E8F0; border-radius: 10px; font-family: 'Outfit'; font-size: 0.95rem; width: 100%; outline: none; background: white;">
+                                    <option value="">Select Blood Group</option>
+                                    <option value="A+">A+</option>
+                                    <option value="B+">B+</option>
+                                    <option value="O+">O+</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B-">B-</option>
+                                    <option value="O-">O-</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                <label style="font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem;">Units Required *</label>
+                                <input type="number" id="emergencyUnits" placeholder="Enter number of units" min="1" max="10" required style="padding: 0.75rem 1rem; border: 1.5px solid #E2E8F0; border-radius: 10px; font-family: 'Outfit'; font-size: 0.95rem; width: 100%; box-sizing: border-box; outline: none;">
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                <label style="font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem;">Hospital/Location Name *</label>
+                                <input type="text" id="emergencyHospital" placeholder="Enter hospital or location name" required style="padding: 0.75rem 1rem; border: 1.5px solid #E2E8F0; border-radius: 10px; font-family: 'Outfit'; font-size: 0.95rem; width: 100%; box-sizing: border-box; outline: none;">
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                <label style="font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem;">Contact Person Name *</label>
+                                <input type="text" id="emergencyContactName" placeholder="Your full name" required style="padding: 0.75rem 1rem; border: 1.5px solid #E2E8F0; border-radius: 10px; font-family: 'Outfit'; font-size: 0.95rem; width: 100%; box-sizing: border-box; outline: none;">
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                <label style="font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem;">Contact Number *</label>
+                                <input type="tel" id="emergencyContactPhone" placeholder="Your phone number" required style="padding: 0.75rem 1rem; border: 1.5px solid #E2E8F0; border-radius: 10px; font-family: 'Outfit'; font-size: 0.95rem; width: 100%; box-sizing: border-box; outline: none;">
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label style="font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 0.5rem;">Additional Notes</label>
+                                <textarea id="emergencyNotes" placeholder="Any additional information (optional)" style="padding: 0.75rem 1rem; border: 1.5px solid #E2E8F0; border-radius: 10px; font-family: 'Outfit'; font-size: 0.95rem; width: 100%; box-sizing: border-box; outline: none; min-height: 80px; resize: vertical;"></textarea>
+                            </div>
+
+                            <button onclick="submitEmergencyRequest()" style="background: #DC2626; color: white; border: none; padding: 0.9rem 1.5rem; border-radius: 12px; font-family: 'Outfit'; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2); width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                <i class="fa-solid fa-paper-plane"></i> Submit Emergency Request
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Active Emergency Requests -->
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <h2 style="margin: 0; font-size: 1.3rem; font-weight: 800; color: #0F172A;">Active Requests</h2>
+                        
+                        <!-- Request 1 -->
+                        <div style="padding: 1.25rem 1.5rem; background: white; border-radius: 16px; border: 1px solid #E2E8F0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">Blood Group: <span style="color: #DC2626;">A+</span></h3>
+                                    <p style="margin: 0.3rem 0; color: #64748B; font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-hospital" style="color: #94A3B8; margin-right: 0.4rem;"></i> City Hospital, Bangalore</p>
+                                    <p style="margin: 0.3rem 0; color: #64748B; font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-user" style="color: #94A3B8; margin-right: 0.4rem;"></i> John Doe • 9876543210</p>
+                                    <p style="margin: 0.3rem 0; color: #64748B; font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-clock" style="color: #94A3B8; margin-right: 0.4rem;"></i> Requested: 2 hours ago</p>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end;">
+                                    <span style="background: #FEE2E2; color: #DC2626; padding: 0.35rem 0.75rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700;">2 Units Needed</span>
+                                    <span style="background: #E8F5E9; color: #2E7D32; padding: 0.35rem 0.75rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700;">2 Donors Contacted</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Request 2 -->
+                        <div style="padding: 1.25rem 1.5rem; background: white; border-radius: 16px; border: 1px solid #E2E8F0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);">
+                            <div style="display: flex; justify-content: space-between; align-items: start;">
+                                <div>
+                                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">Blood Group: <span style="color: #D97706;">O-</span></h3>
+                                    <p style="margin: 0.3rem 0; color: #64748B; font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-hospital" style="color: #94A3B8; margin-right: 0.4rem;"></i> Red Cross Society, Bangalore</p>
+                                    <p style="margin: 0.3rem 0; color: #64748B; font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-user" style="color: #94A3B8; margin-right: 0.4rem;"></i> Jane Smith • 9123456789</p>
+                                    <p style="margin: 0.3rem 0; color: #64748B; font-size: 0.9rem; font-weight: 500;"><i class="fa-solid fa-clock" style="color: #94A3B8; margin-right: 0.4rem;"></i> Requested: 5 hours ago</p>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end;">
+                                    <span style="background: #FFF9E6; color: #D97706; padding: 0.35rem 0.75rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700;">1 Unit Needed</span>
+                                    <span style="background: #E8F5E9; color: #2E7D32; padding: 0.35rem 0.75rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700;">1 Donor Contacted</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right: Emergency Tips & Guidelines -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    
+                    <div style="background: white; border-radius: 20px; border: 1px solid #E2E8F0; padding: 1.75rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01); display: flex; flex-direction: column; gap: 1rem;">
+                        <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0F172A;">Emergency Tips</h3>
+                        
+                        <div style="display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #F1F5F9;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: #FEF2F2; color: #DC2626; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <h4 style="margin: 0 0 0.25rem 0; font-size: 0.95rem; font-weight: 700; color: #0F172A;">Call for Help</h4>
+                                <p style="margin: 0; font-size: 0.85rem; color: #64748B; line-height: 1.4;">Call our 24/7 hotline: +91-XXXXX-XXXXX for immediate help.</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #F1F5F9;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: #F0FDF4; color: #16A34A; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <h4 style="margin: 0 0 0.25rem 0; font-size: 0.95rem; font-weight: 700; color: #0F172A;">Fast Response</h4>
+                                <p style="margin: 0; font-size: 0.85rem; color: #64748B; line-height: 1.4;">Donors typically respond within 30 minutes of receiving an alert.</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: flex-start; gap: 1rem;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: #FFF7ED; color: #EA580C; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <div>
+                                <h4 style="margin: 0 0 0.25rem 0; font-size: 0.95rem; font-weight: 700; color: #0F172A;">Verified Donors</h4>
+                                <p style="margin: 0; font-size: 0.85rem; color: #64748B; line-height: 1.4;">All donors on RedBridge are verified and health-checked.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Check if user is logged in or if they are a guest with a phone number
+        function checkLogin() {
+            let currentUser = localStorage.getItem('currentUser');
+            if (currentUser === "null" || currentUser === "undefined") {
+                currentUser = null;
+            }
+            if (!currentUser) {
+                let guestPhone = localStorage.getItem('guestPhone');
+                if (guestPhone === "null" || guestPhone === "undefined") {
+                    guestPhone = null;
+                }
+                if (guestPhone) {
+                    return; // Allow guest
+                }
+                alert('Please login first');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('currentRole');
+                localStorage.removeItem('guestPhone');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Dynamic user profile check on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            checkLogin();
+            
+            const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+            const guestPhone = localStorage.getItem("guestPhone");
+            const userNameEl = document.getElementById("headerUserName");
+            const userLocEl = document.getElementById("headerUserLoc");
+            
+            if (currentUser) {
+                const userEmail = currentUser.email;
+                const namePart = userEmail.split('@')[0];
+                const displayName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+                
+                if (userNameEl) userNameEl.textContent = displayName;
+                
+                // Retrieve phone from users list in localStorage if it exists
+                let phoneVal = currentUser.phone;
+                if (!phoneVal) {
+                    const users = JSON.parse(localStorage.getItem("users")) || [];
+                    const matchedUser = users.find(u => u.email === currentUser.email);
+                    if (matchedUser && matchedUser.phone) {
+                        phoneVal = matchedUser.phone;
+                    }
+                }
+                if (userLocEl && phoneVal) {
+                    userLocEl.textContent = `Bangalore (Mobile: ${phoneVal})`;
+                }
+                
+                // Pre-fill fields for logged-in user
+                const contactPhoneEl = document.getElementById("emergencyContactPhone");
+                if (contactPhoneEl && phoneVal) {
+                    contactPhoneEl.value = phoneVal;
+                }
+                const contactNameEl = document.getElementById("emergencyContactName");
+                if (contactNameEl) {
+                    contactNameEl.value = displayName;
+                }
+            } else if (guestPhone) {
+                if (userNameEl) userNameEl.textContent = "Guest User";
+                if (userLocEl) userLocEl.textContent = `Bangalore (Mobile: ${guestPhone})`;
+                
+                // Pre-fill fields for guest
+                const contactPhoneEl = document.getElementById("emergencyContactPhone");
+                if (contactPhoneEl) {
+                    contactPhoneEl.value = guestPhone;
+                }
+                const contactNameEl = document.getElementById("emergencyContactName");
+                if (contactNameEl) {
+                    contactNameEl.value = "Guest User";
+                }
+            }
+        });
+
+        async function submitEmergencyRequest() {
+            const blood = document.getElementById("emergencyBlood").value;
+            const units = document.getElementById("emergencyUnits").value;
+            const hospital = document.getElementById("emergencyHospital").value;
+            const contactName = document.getElementById("emergencyContactName").value;
+            const contactPhone = document.getElementById("emergencyContactPhone").value;
+
+            if (!blood || !units || !hospital || !contactName || !contactPhone) {
+                alert("Please fill all required fields");
+                return;
+            }
+
+            try {
+                const donorsRes = await fetch("/api/donors");
+                if (!donorsRes.ok) {
+                    throw new Error("Failed to fetch donors list");
+                }
+                const allDonors = await donorsRes.json();
+                const matchedDonors = allDonors.filter(d => d.bloodGroup === blood);
+
+                if (matchedDonors.length === 0) {
+                    alert(`⚠️ No registered donors found in database with blood group ${blood}.`);
+                    return;
+                }
+
+                // Prepare requester object to pass to backend for SMS and Email notifications
+                const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+                const requesterEmail = currentUser ? currentUser.email : "guest@redbridge.com";
+                const requester = {
+                    name: contactName,
+                    phone: contactPhone,
+                    email: requesterEmail
+                };
+
+                const res = await fetch("/send-emergency", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        donors: matchedDonors,
+                        requester: requester
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    alert(`🚨 Emergency request submitted!\n\nBlood Group: ${blood}\nUnits: ${units}\nHospital: ${hospital}\n\n📢 Successfully sent SMS and Email notifications to ${matchedDonors.length} matching donors!`);
+                } else {
+                    alert("❌ Failed to send notifications: " + (data.message || "Unknown error"));
+                }
+            } catch (err) {
+                console.error(err);
+                alert("❌ Server connection error while sending emergency requests");
+            }
+        }
+    </script>
+</body>
+</html>
